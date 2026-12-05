@@ -166,7 +166,7 @@ For everyone who learns knowledge through self-study, I think doing exercises is
 > [!tip] Purely subjective, armor on
 > It is very normal for many works you see as masterpieces to not count as masterpieces in someone else's eyes
 
-First, here is my personal anime ranking; you can also visit my [anime section](https://www.eurekaimer.icu/blog/posts/yuri/anime/):
+First, here is my personal anime ranking; you can also visit my [anime section](https://www.eurekaimer.icu/blog/posts/acg/anime-rank/):
 
 ![](https://img.eurekaimer.icu/20261018100049-0002.jpg)
 

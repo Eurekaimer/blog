@@ -19,9 +19,52 @@ async function page(path) {
 	}
 }
 
+async function verifyBilingualPost(postPath, expectDistinctTitle = true) {
+	const paths = [postPath, `${postPath}en/`];
+	const versions = await Promise.all(paths.map(page));
+	const languages = versions.map((document) =>
+		document.querySelector("html")?.getAttribute("lang"),
+	);
+	assert.deepEqual(languages, ["zh-CN", "en"], postPath);
+
+	const [zhTitle, enTitle] = versions.map((document) =>
+		document.querySelector("title")?.textContent.trim(),
+	);
+	assert.ok(zhTitle && enTitle, `${postPath}: titles must be present`);
+	if (expectDistinctTitle) {
+		assert.notEqual(zhTitle, enTitle, `${postPath}: titles must be localized`);
+	}
+
+	const dates = versions.map((document, i) => {
+		const path = paths[i];
+		const target = 1 - i;
+		assert.ok(
+			document.querySelector("#post-container .custom-md")?.textContent.trim(),
+			`${path}: readable article body is required`,
+		);
+		const link = document.querySelector("#post-container nav a[hreflang]");
+		assert.ok(link, `${path}: missing language link`);
+		assert.equal(link.getAttribute("hreflang"), languages[target], path);
+		assert.equal(
+			new URL(link.getAttribute("href"), base).pathname,
+			new URL(paths[target], base).pathname,
+			path,
+		);
+
+		const jsonLd = document.querySelector('script[type="application/ld+json"]');
+		assert.ok(jsonLd, `${path}: structured data is required`);
+		const { datePublished, inLanguage } = JSON.parse(jsonLd.textContent);
+		assert.ok(datePublished, `${path}: publication date is required`);
+		assert.equal(inLanguage, languages[i], path);
+		return datePublished;
+	});
+	assert.equal(dates[0], dates[1], `${postPath}: zh/en datePublished must match`);
+	return versions;
+}
+
 for (const path of [
-	"posts/summary/2025年度总结/",
-	"posts/summary/2025年度总结/en/",
+	"posts/summary/2025-year-in-review/",
+	"posts/summary/2025-year-in-review/en/",
 ]) {
 	const annual = await page(path);
 	const note = annual
@@ -36,45 +79,22 @@ for (const path of [
 	);
 }
 
-const anniversary = "posts/summary/linux-使用一周年纪念/";
-const paths = [anniversary, `${anniversary}en/`];
-const versions = await Promise.all(paths.map(page));
-const languages = versions.map((document) =>
-	document.querySelector("html")?.getAttribute("lang"),
-);
-assert.deepEqual(languages, ["zh-CN", "en"]);
+for (const postPath of [
+	"posts/summary/one-year-of-linux/",
+	"posts/travel/gbc-popup/",
+	"posts/workflow/workflow-v5/",
+	"posts/acg/yuri-reading-list/",
+]) {
+	await verifyBilingualPost(postPath);
+}
 
-const [zhTitle, enTitle] = versions.map((document) =>
-	document.querySelector("title")?.textContent.trim(),
-);
-assert.ok(zhTitle && enTitle && zhTitle !== enTitle, "Titles must be localized");
+await verifyBilingualPost("posts/acg/anime-rank/", false);
 
-const dates = versions.map((document, i) => {
-	const path = paths[i];
-	const target = 1 - i;
-	assert.ok(
-		document.querySelector("#post-container .custom-md")?.textContent.trim(),
-		`${path}: readable article body is required`,
-	);
-	const link = document.querySelector("#post-container nav a[hreflang]");
-	assert.ok(link, `${path}: missing language link`);
-	assert.equal(link.getAttribute("hreflang"), languages[target], path);
-	assert.equal(
-		new URL(link.getAttribute("href"), base).pathname,
-		new URL(paths[target], base).pathname,
-		path,
-	);
-
-	const jsonLd = document.querySelector('script[type="application/ld+json"]');
-	assert.ok(jsonLd, `${path}: structured data is required`);
-	const { datePublished, inLanguage } = JSON.parse(jsonLd.textContent);
-	assert.ok(datePublished, `${path}: publication date is required`);
-	assert.equal(inLanguage, languages[i], path);
-	return datePublished;
-});
-assert.equal(dates[0], dates[1]);
-
-for (const slug of ["2024总结", "2025寒假总结", "大二下学期总结"]) {
+for (const slug of [
+	"2024-year-in-review",
+	"2025-winter-break-review",
+	"sophomore-spring-review",
+]) {
 	const document = await page(`posts/summary/${slug}/`);
 	const body = document.querySelector("#post-container .custom-md");
 	assert.ok(body, `${slug}: directly readable article body is required`);

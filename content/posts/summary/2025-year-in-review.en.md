@@ -204,7 +204,7 @@ Then I played a lot of galgames—the kind that definitely can't be streamed, pr
 
 ## Twenty, Still Wrestling with Myself
 
-I basically spent a birthday by myself, sorted out some threads, and made more plans and arrangements for my future life. For more, see another [blog post](https://www.eurekaimer.icu/blog/posts/summary/%E6%88%91%E4%B8%8E%E6%88%91%E5%91%A8%E6%97%8B%E4%B9%85/).
+I basically spent a birthday by myself, sorted out some threads, and made more plans and arrangements for my future life. For more, see another [blog post](https://www.eurekaimer.icu/blog/posts/summary/wrestling-with-myself/).
 
 ![yui-birthday](https://img.eurekaimer.icu/20261018100050-0022.webp)
 

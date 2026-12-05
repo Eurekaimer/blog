@@ -211,7 +211,7 @@ draft: false
 
 ## 我与我周旋久的二十岁
 
-大概就是简单地自己过了一个生日，理清了一些脉络，对于以后的人生有了更多的计划和打算，更多的内容可以参考另一篇 [Blog](https://www.eurekaimer.icu/blog/posts/summary/%E6%88%91%E4%B8%8E%E6%88%91%E5%91%A8%E6%97%8B%E4%B9%85/)
+大概就是简单地自己过了一个生日，理清了一些脉络，对于以后的人生有了更多的计划和打算，更多的内容可以参考另一篇 [Blog](https://www.eurekaimer.icu/blog/posts/summary/wrestling-with-myself/)
 
 ![yui-birthday](https://img.eurekaimer.icu/20261018100050-0022.webp)
 

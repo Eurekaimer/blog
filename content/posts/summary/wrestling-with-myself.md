@@ -173,7 +173,7 @@ draft: false
 > [!tip] 纯主观叠甲
 > 很多自己眼中的神作在另一些人眼里并不算神作是非常正常的情况
 
-先贴一个我心中的动漫榜单吧，也可以访问我的 [二次元板块](https://www.eurekaimer.icu/blog/posts/yuri/anime/)：
+先贴一个我心中的动漫榜单吧，也可以访问我的 [二次元板块](https://www.eurekaimer.icu/blog/posts/acg/anime-rank/)：
 
 ![](https://img.eurekaimer.icu/20261018100049-0002.jpg)
 

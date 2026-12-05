@@ -3,7 +3,7 @@
 ## User requirements
 
 - Correct Chinese/English prose spacing and unambiguous spelling/casing in context. Ask about uncertain terms instead of guessing. Preserve proper names, opinions, code, math, URLs, file paths, identifiers, and image links. Presentation-only edits must not change publication or modification dates.
-- Only the second item of the opening frustrating-moments callout in `content/posts/summary/2025年度总结.md` is obscured. Its English translation is UTF-8 Base64 inside a default-collapsed `[!note]-`. Per the revised request, do not display an encoding label, explanatory text, or code language. No decoding UI. Do not store the original or translated plaintext here. This is reversible obfuscation, not confidentiality or history removal.
+- Only the second item of the opening frustrating-moments callout in `content/posts/summary/2025-year-in-review.md` is obscured. Its English translation is UTF-8 Base64 inside a default-collapsed `[!note]-`. Per the revised request, do not display an encoding label, explanatory text, or code language. No decoding UI. Do not store the original or translated plaintext here. This is reversible obfuscation, not confidentiality or history removal.
 - Other opinions, classmates, schools, departments, and majors remain visible. In particular, do not obscure passages in the Linux anniversary or second-year spring summary. Article test passwords were removed; optional encryption support remains.
 - Retain pnpm 9.14.4 and the locked dependency graph. No incidental upgrades.
 - Root README is formal English. New commits need English `type(scope): summary` subjects, substantive English bodies, and one concern per commit.
