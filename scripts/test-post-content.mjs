@@ -90,6 +90,15 @@ for (const postPath of [
 
 await verifyBilingualPost("posts/acg/anime-rank/", false);
 
+const [gapTourZh] = await verifyBilingualPost("posts/travel/gap-tour/");
+const coverImg = gapTourZh.querySelector("#post-cover img[data-cover-img]");
+assert.ok(coverImg, "posts/travel/gap-tour/: cover image is required");
+assert.match(
+	coverImg.getAttribute("src") || "",
+	/\/assets\/images\/covers\/dusk-road-trip\.webp$/,
+	"posts/travel/gap-tour/: cover image must point to dusk-road-trip.webp",
+);
+
 for (const slug of [
 	"2024-year-in-review",
 	"2025-winter-break-review",

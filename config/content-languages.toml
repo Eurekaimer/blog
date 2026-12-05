@@ -43,6 +43,10 @@ zh = "content/posts/travel/gbc-popup.md"
 en = "content/posts/travel/gbc-popup.en.md"
 
 [[posts]]
+zh = "content/posts/travel/gap-tour.md"
+en = "content/posts/travel/gap-tour.en.md"
+
+[[posts]]
 zh = "content/posts/acg/anime-rank.md"
 en = "content/posts/acg/anime-rank.en.md"
 
