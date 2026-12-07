@@ -28,20 +28,29 @@ jobs:
         with:
           node-version: 22
 
-      - name: Update snapshots
+      # Steam 与 Bangumi 独立执行：Bangumi 的瞬时故障不会阻止提交
+      # 已经成功更新的 src/data/steam-history.json。
+      - name: Update Steam snapshot
+        id: steam
         run: |
           if [ -z "$STEAM_API_KEY" ]; then
             echo "::error::Missing STEAM_API_KEY repository secret."
             exit 1
           fi
-
           node scripts/update-steam-history.mjs
-          node scripts/update-bangumi-subscription.mjs
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
+
+      - name: Update Bangumi snapshot
+        id: bangumi
+        continue-on-error: true
+        run: node scripts/update-bangumi-subscription.mjs
+        env:
           BANGUMI_USER_ID: ${{ secrets.BANGUMI_USER_ID || vars.BANGUMI_USER_ID }}
 
       - name: Commit snapshots
+        id: commit
+        if: steps.steam.outcome == 'success'
         run: |
           if git diff --quiet -- src/data/steam-history.json src/data/bangumi-manga-progress.json; then
             echo "Snapshots are already up to date."
@@ -52,4 +61,23 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/steam-history.json src/data/bangumi-manga-progress.json
           git commit -m "chore: update data snapshots"
+
+          # 定时任务与手动提交可能同时推进 master，推送前先变基。
+          git pull --rebase origin master
           git push
+
+      - name: Summarize outcomes
+        if: always()
+        run: |
+          {
+            echo "### Update Data Snapshots"
+            echo "| Step | Result |"
+            echo "| --- | --- |"
+            echo "| Steam | ${{ steps.steam.outcome || 'skipped' }} |"
+            echo "| Bangumi | ${{ steps.bangumi.outcome || 'skipped' }} |"
+            echo "| Commit | ${{ steps.commit.outcome || 'skipped' }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail on snapshot errors
+        if: steps.steam.outcome != 'success' || steps.bangumi.outcome == 'failure' || steps.commit.outcome == 'failure'
+        run: exit 1

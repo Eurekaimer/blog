@@ -13,6 +13,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,10 +34,12 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
+      # 不走 `pnpm build`：Pages 部署不运行本地专用的 koma-bell 同步，
+      # 也不在部署时改写 steam-history.json。
       - name: Build
-        run: pnpm build
+        run: pnpm icons && pnpm astro build && pnpm exec pagefind --site dist
         env:
           STEAM_API_KEY: ${{ secrets.STEAM_API_KEY }}
 
