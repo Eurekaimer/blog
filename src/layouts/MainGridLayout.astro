@@ -60,6 +60,10 @@ interface Props {
 
 const backgroundImages = getBackgroundImages();
 
+// 随机图与轮播只在存在多张同类背景图时才需要
+const bannerHasMultipleImages =
+	backgroundImages.mobile.length > 1 || backgroundImages.desktop.length > 1;
+
 const {
 	title,
 	banner,
@@ -429,6 +433,7 @@ const bannerCarouselInterval = Math.max(
     </div>
 
     <!-- 客户端随机选择图片脚本 -->
+    {bannerHasMultipleImages && (
     <script is:inline data-swup-ignore-script>
         (function randomizeBannerImage() {
             var container = document.getElementById('banner-images-container');
@@ -479,7 +484,10 @@ const bannerCarouselInterval = Math.max(
             applyRandom('banner-image-slot-desktop', 'banner-tpl-desktop', window.__bannerRandomIndex.desktop);
         })();
     </script>
+    )}
 
+    {bannerHasMultipleImages && (
+    <>
     <!-- 横幅轮播 Ken Burns 样式（放在 body 中，不受 Swup head 替换影响） -->
     <Fragment set:html={`<style>
         @keyframes bannerKenBurns {
@@ -644,6 +652,8 @@ const bannerCarouselInterval = Math.max(
             startCarousel();
         })();
     </script>
+    </>
+    )}
     
     <div id="banner-dim-container" class="absolute inset-0 z-0 pointer-events-none">
         {showBannerDim && <div class="banner-dim-overlay absolute inset-0"></div>}
@@ -678,6 +688,7 @@ const bannerCarouselInterval = Math.max(
         </div>
     )}
 
+    {showHomeText && !backgroundWallpaper.banner?.homeText?.typewriter?.enable && (
     <script is:inline>
         function setRandomSubtitle() {
             const subtitleElement = document.getElementById('banner-subtitle');
@@ -706,6 +717,7 @@ const bannerCarouselInterval = Math.max(
         // Run on initial load
         setRandomSubtitle();
     </script>
+    )}
 
     <!-- Non-home non-post page title overlay (desktop only) -->
     {showBannerPageTitle && (
