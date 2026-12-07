@@ -55,14 +55,18 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
       {albums.length > 0 && allTags.length > 0 && (
         <gallery-filter class="flex flex-wrap gap-2 mb-6">
           <button
+            type="button"
             data-tag="all"
+            aria-pressed="true"
             class="btn-regular px-3 py-1.5 rounded-lg bg-(--primary) text-white hover:bg-(--primary) transition-colors duration-200 text-sm font-medium"
           >
             {i18n(I18nKey.all)}
           </button>
           {allTags.map((tag) => (
             <button
+              type="button"
               data-tag={tag}
+              aria-pressed="false"
               class="btn-regular px-3 py-1.5 rounded-lg bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover) transition-colors duration-200 text-sm font-medium"
             >
               {tag}
@@ -141,6 +145,8 @@ const allTags = [...new Set(albums.flatMap((a) => a.tags || []))].sort();
               f.classList.add("bg-(--primary)", "text-white");
               f.classList.add("hover:bg-(--primary)");
             }
+
+            f.setAttribute("aria-pressed", f === button ? "true" : "false");
           });
 
           cards.forEach((card) => {
