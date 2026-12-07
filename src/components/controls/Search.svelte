@@ -1,7 +1,8 @@
 <script lang="ts">
 import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
+import { i18n } from "@i18n/translation-client";
 import { navigateToPage } from "@utils/navigation-utils";
+import { loadPagefind } from "@utils/pagefind-utils";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
 import type { SearchResult } from "@/global";
@@ -13,6 +14,7 @@ let keywordMobile = "";
 let result: SearchResult[] = [];
 let isSearching = false;
 let initialized = false;
+let pagefindLoading = false;
 let debounceTimer: NodeJS.Timeout;
 
 // --- Mocks for Dev Mode ---
@@ -70,7 +72,10 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 		result = [];
 		return;
 	}
-	if (!initialized) return;
+	if (!initialized) {
+		void prepareSearch();
+		return;
+	}
 
 	isSearching = true;
 
@@ -100,30 +105,28 @@ const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
 	}, 300); // 300ms debounce
 };
 
+// Load Pagefind on first search intent (focus, typing, or opening the panel).
+async function prepareSearch(): Promise<void> {
+	if (initialized || pagefindLoading) return;
+	pagefindLoading = true;
+	await loadPagefind();
+	pagefindLoading = false;
+	initialized = true;
+	if (keywordDesktop) search(keywordDesktop, true);
+	if (keywordMobile) search(keywordMobile, false);
+}
+
 // --- Initialization onMount ---
 onMount(() => {
-	const initializePagefind = () => {
+	if (import.meta.env.DEV) {
+		console.log("Pagefind mock enabled in development mode.");
+		initialized = true;
+		return;
+	}
+	if (window.pagefind) {
 		initialized = true;
 		if (keywordDesktop) search(keywordDesktop, true);
 		if (keywordMobile) search(keywordMobile, false);
-	};
-
-	if (import.meta.env.DEV) {
-		console.log("Pagefind mock enabled in development mode.");
-		initializePagefind();
-	} else {
-		if (window.pagefind) {
-			// If script already loaded
-			initializePagefind();
-		} else {
-			// Listen for the event
-			document.addEventListener("pagefindready", initializePagefind, {
-				once: true,
-			});
-			document.addEventListener("pagefindloaderror", initializePagefind, {
-				once: true,
-			});
-		}
 	}
 });
 
@@ -144,14 +147,15 @@ $: if (initialized && (keywordMobile || keywordMobile === "")) {
     <Icon icon="material-symbols:search"
           class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
     <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop}
-           on:focus={() => search(keywordDesktop, true)}
+           on:focus={() => void prepareSearch()}
+           on:input={() => void prepareSearch()}
            class="transition-all pl-10 text-sm bg-transparent outline-0
          h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
     >
 </div>
 
 <!-- toggle btn for phone/tablet view -->
-<button on:click={togglePanel} aria-label="Search Panel" id="search-switch"
+<button on:click={() => { void prepareSearch(); togglePanel(); }} aria-label="Search Panel" id="search-switch"
         class="btn-plain scale-animation lg:hidden! rounded-lg w-11 h-11 active:scale-90">
     <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
 </button>
@@ -168,6 +172,8 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
         <Icon icon="material-symbols:search"
               class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
         <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
+               on:focus={() => void prepareSearch()}
+               on:input={() => void prepareSearch()}
                class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
                focus:w-60 text-black/50 dark:text-white/50"
         >

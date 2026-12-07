@@ -1,7 +1,8 @@
 <script lang="ts">
 import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
+import { i18n } from "@i18n/translation-client";
 import { onMount } from "svelte";
+import { loadPagefind } from "@utils/pagefind-utils";
 import Icon from "@/components/common/Icon.svelte";
 import type { SearchResult } from "@/global";
 import { url as formatUrl } from "@/utils/url-utils";
@@ -73,6 +74,7 @@ const search = async () => {
 // --- Initialization onMount ---
 onMount(() => {
 	const initialize = async () => {
+		await loadPagefind();
 		initialized = true;
 
 		// 从 URL 获取初始关键词
@@ -87,19 +89,7 @@ onMount(() => {
 		}
 	};
 
-	// 开发环境直接初始化
-	if (import.meta.env.DEV) {
-		initialize();
-	} else {
-		// 生产环境等待 Pagefind 加载
-		if (window.pagefind) {
-			initialize();
-		} else {
-			document.addEventListener("pagefindready", initialize, {
-				once: true,
-			});
-		}
-	}
+	void initialize();
 });
 
 let debounceTimer: NodeJS.Timeout;
