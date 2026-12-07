@@ -14,23 +14,21 @@ interface Props {
 const { filters, activeFilter, sectionId } = Astro.props;
 ---
 
-<div class="flex flex-wrap gap-1.5 mb-4">
+<div class="filter-pills mb-4" role="group" aria-label="状态筛选">
   {filters.map((filter) => (
     <button
       class:list={[
-        "px-3 py-1 rounded-full text-xs font-medium transition-all duration-200",
-        {
-          "bg-(--primary) text-white shadow-md": filter.value === activeFilter,
-          "bg-(--btn-regular-bg) text-(--btn-content) hover:bg-(--btn-regular-bg-hover)": filter.value !== activeFilter
-        }
+        "filter-pill",
+        { "is-active": filter.value === activeFilter }
       ]}
       data-filter={filter.value}
       data-section={sectionId}
       type="button"
+      aria-pressed={filter.value === activeFilter ? "true" : "false"}
     >
-      {filter.label}
+      <span>{filter.label}</span>
       {filter.count !== undefined && (
-        <span class="ml-1">({filter.count})</span>
+        <span class="filter-count">{filter.count}</span>
       )}
     </button>
   ))}
@@ -48,12 +46,12 @@ const { filters, activeFilter, sectionId } = Astro.props;
         // Update active filter button for this section
         const sectionButtons = document.querySelectorAll(`[data-section="${currentSectionId}"][data-filter]`);
         sectionButtons.forEach(btn => {
-          btn.classList.remove('bg-(--primary)', 'text-white', 'shadow-md');
-          btn.classList.add('bg-(--btn-regular-bg)', 'text-(--btn-content)', 'hover:bg-(--btn-regular-bg-hover)');
+          btn.classList.remove('is-active');
+          btn.setAttribute('aria-pressed', 'false');
         });
 
-        this.classList.remove('bg-(--btn-regular-bg)', 'text-(--btn-content)', 'hover:bg-(--btn-regular-bg-hover)');
-        this.classList.add('bg-(--primary)', 'text-white', 'shadow-md');
+        this.classList.add('is-active');
+        this.setAttribute('aria-pressed', 'true');
 
         // Filter items
         const items = document.querySelectorAll(`[data-item-section="${currentSectionId}"]`);
@@ -95,3 +93,67 @@ const { filters, activeFilter, sectionId } = Astro.props;
     initFilterControls();
   }
 </script>
+
+<style>
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--line-divider);
+    border-radius: 999px;
+    background: var(--btn-regular-bg);
+    color: var(--btn-content);
+    padding: 0.32rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .filter-pill:hover {
+    background: var(--btn-regular-bg-hover);
+  }
+
+  .filter-pill:focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--primary) 65%, transparent);
+    outline-offset: 2px;
+  }
+
+  .filter-pill.is-active {
+    border-color: transparent;
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 14px -10px color-mix(in oklab, var(--primary) 80%, transparent);
+  }
+
+  .filter-count {
+    border-radius: 999px;
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    padding: 0.02rem 0.35rem;
+    font-size: 0.66rem;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .filter-pills {
+      gap: 0.4rem;
+    }
+
+    .filter-pill {
+      padding: 0.3rem 0.65rem;
+      font-size: 0.72rem;
+    }
+  }
+</style>

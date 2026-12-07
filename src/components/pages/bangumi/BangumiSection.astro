@@ -136,7 +136,7 @@ const defaultFilter = "all"; // 默认显示全部，用户可以通过筛选器
         sectionId={sectionId}
       />
 
-      <div class="bangumi-masonry" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+      <div class="bangumi-masonry">
 		{sortedItems.map((item, index) => (
 		<div
 			class="bangumi-item"
@@ -164,10 +164,21 @@ const defaultFilter = "all"; // 默认显示全部，用户可以通过筛选器
   )}
 </div>
 
-<style is:global>
+<style>
+  .bangumi-masonry {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .bangumi-item {
+    min-width: 0;
+  }
+
   @media (min-width: 640px) {
     .bangumi-masonry {
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)) !important;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 0.9rem;
     }
   }
 </style>
