@@ -17,6 +17,35 @@ const maxAttempts = 3;
 const retentionDays =
 	Number(process.env.STEAM_HISTORY_RETENTION_DAYS) || defaultRetentionDays;
 const timeZone = process.env.STEAM_HISTORY_TIMEZONE || "Asia/Shanghai";
+const strict = process.argv.includes("--strict") || process.env.STEAM_STRICT === "1";
+
+class SteamHttpError extends Error {
+	constructor(label, status) {
+		super(`${label} failed with ${status}`);
+		this.name = "SteamHttpError";
+		this.status = status;
+	}
+}
+
+function isTransientError(error) {
+	if (error instanceof SteamHttpError) {
+		return error.status === 429 || error.status >= 500;
+	}
+	if (error instanceof Error) {
+		if (error.name === "TimeoutError" || error.name === "AbortError") {
+			return true;
+		}
+	}
+	// fetch() rejects with TypeError for DNS, connection reset, and similar failures.
+	return error instanceof TypeError;
+}
+
+function warn(message, ...rest) {
+	console.warn(message, ...rest);
+	if (process.env.GITHUB_ACTIONS === "true") {
+		console.log(`::warning::${message}`);
+	}
+}
 
 function parseEnvValue(value) {
 	const trimmed = value.trim();
@@ -83,15 +112,14 @@ async function fetchJsonWithRetry(url, label) {
 				signal: AbortSignal.timeout(requestTimeoutMs),
 			});
 			if (!response.ok) {
-				throw new Error(`${label} failed with ${response.status}`);
+				throw new SteamHttpError(label, response.status);
 			}
 
 			return await response.json();
 		} catch (error) {
 			lastError = error;
-			if (attempt < maxAttempts) {
-				await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
-			}
+			if (!isTransientError(error) || attempt === maxAttempts) break;
+			await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
 		}
 	}
 
@@ -222,5 +250,9 @@ async function main() {
 }
 
 main().catch((error) => {
-	console.warn("[Steam History] 快照更新失败，继续使用已有历史。", error);
+	warn("[Steam History] 快照更新失败，继续使用已有历史。", error);
+	if (strict) {
+		console.error("[Steam History] STEAM_STRICT 已启用，按失败退出。");
+		process.exitCode = 1;
+	}
 });
