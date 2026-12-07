@@ -1,63 +1,195 @@
 ---
 import { commentConfig } from "@config";
 
-if (!commentConfig || !commentConfig.giscus) {
+if (!commentConfig?.giscus) {
 	throw new Error("Giscus comments are not configured");
 }
 
+interface Props {
+	postPath?: string;
+}
+
+const { postPath } = Astro.props as Props;
 const giscus = commentConfig.giscus;
 const lightTheme = "light";
 const darkTheme = "dark";
+// mapping 为 specific 时必须提供 term，否则 Giscus 无法定位讨论串
+const term = giscus.mapping === "specific" ? postPath : undefined;
 ---
 
-<script is:inline type="module" src="https://esm.sh/giscus"></script>
-
-<!-- 
-  Giscus 官方Web Component用法，兼容Astro静态输出，无需import包，无需NPM依赖！
-  参考：https://giscus.app/ 详情配置说明
+<!--
+  Giscus 官方 Web Component 用法：静态输出无需 import 包，也无需新增依赖。
+  配置见 https://giscus.app/ ；脚本只在评论区接近视口时加载，首屏不发起任何 Giscus 请求。
 -->
-<giscus-widget
-  id="comments"
-  repo={giscus.repo}
-  repoId={giscus.repoId}
-  category={giscus.category}
-  categoryId={giscus.categoryId}
-  mapping={giscus.mapping}
-  strict={giscus.strict}
-  reactionsEnabled={giscus.reactionsEnabled}
-  emitMetadata={giscus.emitMetadata}
-  inputPosition={giscus.inputPosition}
-  theme={lightTheme}
-  lang={giscus.lang}
-  loading={giscus.loading}
-/>
+<div
+  id="giscus-container"
+  data-giscus
+  data-repo={giscus.repo}
+  data-repo-id={giscus.repoId}
+  data-category={giscus.category}
+  data-category-id={giscus.categoryId}
+  data-mapping={giscus.mapping}
+  data-term={term}
+  data-strict={giscus.strict}
+  data-reactions-enabled={giscus.reactionsEnabled}
+  data-emit-metadata={giscus.emitMetadata}
+  data-input-position={giscus.inputPosition}
+  data-lang={giscus.lang}
+  data-loading={giscus.loading}
+  data-theme-light={lightTheme}
+  data-theme-dark={darkTheme}
+>
+  <div class="min-h-24" data-giscus-placeholder aria-hidden="true"></div>
+</div>
 
-<script is:inline define:vars={{ lightTheme, darkTheme }}>
-  function updateGiscusTheme() {
-    const isDark = document.documentElement.classList.contains('dark');
-    const theme = isDark ? darkTheme : lightTheme;
-    const widget = document.querySelector('giscus-widget');
-    if (widget) {
-      widget.setAttribute('theme', theme);
-    }
-  }
+<script>
+	const GISCUS_MODULE_URL = "https://esm.sh/giscus";
+	const GISCUS_ROOT_MARGIN = "300px";
 
-  // Initial update
-  updateGiscusTheme();
+	// <giscus-widget> 的 Lit 属性名；HTML 属性大小写不敏感，保持与官方示例一致
+	const GISCUS_ATTRIBUTES: [attribute: string, dataKey: string][] = [
+		["repo", "repo"],
+		["repoId", "repoId"],
+		["category", "category"],
+		["categoryId", "categoryId"],
+		["mapping", "mapping"],
+		["term", "term"],
+		["strict", "strict"],
+		["reactionsEnabled", "reactionsEnabled"],
+		["emitMetadata", "emitMetadata"],
+		["inputPosition", "inputPosition"],
+		["lang", "lang"],
+		["loading", "loading"],
+	];
 
-  // Clean up previous observer if exists
-  if (window.giscusThemeObserver) {
-    window.giscusThemeObserver.disconnect();
-  }
+	const giscusWindow = window as Window & {
+		__giscusHooksBound?: boolean;
+		__giscusModulePromise?: Promise<void> | null;
+	};
 
-  // Create new observer
-  window.giscusThemeObserver = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => {
-      if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
-        updateGiscusTheme();
-      }
-    });
-  });
+	let viewportObserver: IntersectionObserver | null = null;
+	let themeObserver: MutationObserver | null = null;
+	let refreshQueued = false;
 
-  window.giscusThemeObserver.observe(document.documentElement, { attributes: true });
+	function resolveTheme(container?: HTMLElement | null): string {
+		const isDark = document.documentElement.classList.contains("dark");
+		const themed = isDark ? container?.dataset.themeDark : container?.dataset.themeLight;
+		return themed || (isDark ? "dark" : "light");
+	}
+
+	function applyTheme(): void {
+		const container = document.querySelector<HTMLElement>("[data-giscus]");
+		const widget = container?.querySelector("giscus-widget");
+		if (!widget) return;
+		widget.setAttribute("theme", resolveTheme(container));
+	}
+
+	function bindThemeObserver(): void {
+		if (themeObserver) {
+			applyTheme();
+			return;
+		}
+		themeObserver = new MutationObserver(applyTheme);
+		themeObserver.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+	}
+
+	function loadGiscusModule(): Promise<void> {
+		if (!giscusWindow.__giscusModulePromise) {
+			giscusWindow.__giscusModulePromise = new Promise<void>((resolve, reject) => {
+				const script = document.createElement("script");
+				script.type = "module";
+				script.src = GISCUS_MODULE_URL;
+				script.onload = () => resolve();
+				script.onerror = () => reject(new Error("Failed to load giscus"));
+				document.head.appendChild(script);
+			});
+		}
+		return giscusWindow.__giscusModulePromise;
+	}
+
+	function mountWidget(container: HTMLElement): void {
+		if (!container.isConnected || container.querySelector("giscus-widget")) {
+			return;
+		}
+		loadGiscusModule()
+			.then(() => {
+				if (!container.isConnected || container.querySelector("giscus-widget")) {
+					return;
+				}
+				const widget = document.createElement("giscus-widget");
+				for (const [attribute, dataKey] of GISCUS_ATTRIBUTES) {
+					const value = container.dataset[dataKey];
+					if (value !== undefined && value !== "") {
+						widget.setAttribute(attribute, value);
+					}
+				}
+				widget.setAttribute("theme", resolveTheme(container));
+				container.replaceChildren(widget);
+			})
+			.catch(() => {
+				// 保留占位元素，后续页面导航或主题切换仍可重试
+			});
+	}
+
+	function observeContainers(): void {
+		viewportObserver?.disconnect();
+		viewportObserver = null;
+
+		const containers = document.querySelectorAll<HTMLElement>("[data-giscus]");
+		if (containers.length === 0) return;
+
+		// 不支持 IntersectionObserver 时立即加载，保证评论仍可见
+		if (typeof IntersectionObserver === "undefined") {
+			containers.forEach(mountWidget);
+			return;
+		}
+
+		viewportObserver = new IntersectionObserver(
+			(entries, observer) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					observer.unobserve(entry.target);
+					mountWidget(entry.target as HTMLElement);
+				}
+			},
+			{ rootMargin: GISCUS_ROOT_MARGIN },
+		);
+
+		containers.forEach((container) => {
+			if (container.querySelector("giscus-widget")) return;
+			viewportObserver?.observe(container);
+		});
+	}
+
+	function bindSwupHooks(): void {
+		if (giscusWindow.__giscusHooksBound || !window.swup?.hooks) return;
+		giscusWindow.__giscusHooksBound = true;
+		// Swup v4：content:replace / page:view 后重新扫描新页面的评论占位元素
+		window.swup.hooks.on("content:replace", scheduleRefresh);
+		window.swup.hooks.on("page:view", scheduleRefresh);
+	}
+
+	function refresh(): void {
+		bindSwupHooks();
+		bindThemeObserver();
+		applyTheme();
+		observeContainers();
+	}
+
+	function scheduleRefresh(): void {
+		if (refreshQueued) return;
+		refreshQueued = true;
+		queueMicrotask(() => {
+			refreshQueued = false;
+			refresh();
+		});
+	}
+
+	// 首次加载立即初始化；Swup 切页时由 astro:page-load（page:view 转发）驱动。
+	// 本构建不会派发 swup:enable，因此不依赖该事件。
+	document.addEventListener("astro:page-load", scheduleRefresh);
+	refresh();
 </script>

@@ -1,78 +1,35 @@
 import type { CommentConfig } from "@/types/config";
 
 export const commentConfig: CommentConfig = {
-	// 评论系统类型: none, twikoo, waline, giscus, disqus, artalk，默认为none，即不启用评论系统
-	type: "twikoo",
+	// 评论系统类型："giscus" 启用 Giscus，"none" 关闭评论。
+	// 默认保持 "none"：先到 https://giscus.app 为下方仓库生成 repoId 与 categoryId，
+	// 把两项 ID 填好后再改成 "giscus"，否则评论会写入旧模板的 Discussions。
+	type: "none",
 
-	//twikoo评论系统配置，版本1.7.4
-	twikoo: {
-		envId: "https://twikoo.vercel.app",
-		// 设置 Twikoo 评论系统语言
-		lang: "zh-CN",
-		// 是否启用文章访问量统计功能
-		visitorCount: true,
-	},
-
-	//waline评论系统配置
-	waline: {
-		// waline 后端服务地址
-		serverURL: "https://waline.vercel.app",
-		// 设置 Waline 评论系统语言
-		lang: "zh-CN",
-		// 设置 Waline 评论系统表情地址
-		emoji: [
-			"https://unpkg.com/@waline/emojis@1.4.0/weibo",
-			"https://unpkg.com/@waline/emojis@1.4.0/bilibili",
-			"https://unpkg.com/@waline/emojis@1.4.0/bmoji",
-		],
-		// 评论登录模式。可选值如下：
-		//   'enable'   —— 默认，允许访客匿名评论和用第三方 OAuth 登录评论，兼容性最佳。
-		//   'force'    —— 强制必须登录后才能评论，适合严格社区，关闭匿名评论。
-		//   'disable'  —— 禁止所有登录和 OAuth，仅允许匿名评论（填写昵称/邮箱），适用于极简留言。
-		login: "enable",
-		// 是否启用文章访问量统计功能
-		visitorCount: true,
-	},
-
-	// artalk评论系统配置
-	artalk: {
-		// artalk后端程序 API 地址
-		server: "https://artalk.example.com/",
-		// 设置 Artalk 语言
-		locale: "zh-CN",
-		// 是否启用文章访问量统计功能
-		visitorCount: true,
-	},
-
-	//giscus评论系统配置
+	// giscus 评论系统配置
 	giscus: {
-		// 设置 Giscus 评论系统仓库
-		repo: "CuteLeaf/Firefly",
-		// 设置 Giscus 评论系统仓库ID
-		repoId: "R_kgD2gfdFGd",
-		// 设置 Giscus 评论系统分类
+		// 评论所在的 GitHub 仓库，格式为 owner/repo
+		repo: "Eurekaimer/blog",
+		// 仓库 ID：在 https://giscus.app 选择该仓库后生成，形如 "R_kgDO..."
+		repoId: "",
+		// Discussion 分类名称，需与 GitHub 仓库中的分类一致
 		category: "General",
-		// 获取 Giscus 评论系统分类ID
-		categoryId: "DIC_kwDOKy9HOc4CegmW",
-		// 获取 Giscus 评论系统映射方式
-		mapping: "title",
-		// 获取 Giscus 评论系统严格模式
+		// 分类 ID：同样在 https://giscus.app 生成，形如 "DIC_kwDO..."
+		categoryId: "",
+		// 文章与 Discussion 的映射方式："pathname"、"url"、"title"、"og:title" 或 "specific"
+		// 使用 "specific" 时以文章路径作为 term
+		mapping: "pathname",
+		// 严格匹配映射：1 启用，0 关闭
 		strict: "0",
-		// 获取 Giscus 评论系统反应功能
+		// 是否启用表情回应
 		reactionsEnabled: "1",
-		// 获取 Giscus 评论系统元数据功能
+		// 是否向父页面发送 Discussion 元数据
 		emitMetadata: "1",
-		// 获取 Giscus 评论系统输入位置
+		// 评论输入框位置："top" 或 "bottom"
 		inputPosition: "top",
-		// 获取 Giscus 评论系统语言
+		// 界面语言
 		lang: "zh-CN",
-		// 获取 Giscus 评论系统加载方式
+		// 加载方式："lazy" 或 "eager"
 		loading: "lazy",
-	},
-
-	//disqus评论系统配置
-	disqus: {
-		// 获取 Disqus 评论系统
-		shortname: "firefly",
 	},
 };
