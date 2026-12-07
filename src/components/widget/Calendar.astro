@@ -61,17 +61,17 @@ const calendarConfig = {
 
 <WidgetLayout id="calendar-widget" class={className} style={style}>
   <div class="calendar-container" data-calendar-config={JSON.stringify(calendarConfig)}>
-    <div class="flex justify-between items-center mb-4">
-        <button id="prev-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Previous Month">
-            <Icon name="fa7-solid:chevron-left" class="text-sm" />
+    <div class="flex justify-between items-center gap-2 mb-3">
+        <button id="prev-month-btn" class="calendar-nav-btn text-neutral-500 dark:text-neutral-400" aria-label="Previous Month">
+            <Icon name="fa7-solid:chevron-left" class="text-xs" />
         </button>
-        <div id="current-month-display" class="text-lg font-bold text-neutral-900 dark:text-neutral-100 cursor-pointer hover:text-(--primary) transition-colors select-none"></div>
-        <div class="flex gap-2">
-            <button id="reset-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Back to Today">
-                <Icon name="fa7-solid:arrow-rotate-left" class="text-sm" />
+        <div id="current-month-display" class="calendar-heading text-neutral-800 dark:text-neutral-200"></div>
+        <div class="flex items-center gap-1">
+            <button id="reset-month-btn" class="calendar-nav-btn text-neutral-500 dark:text-neutral-400" aria-label="Back to Today">
+                <Icon name="fa7-solid:arrow-rotate-left" class="text-xs" />
             </button>
-            <button id="next-month-btn" class="btn-plain rounded-lg w-8 h-8 flex items-center justify-center hover:bg-(--btn-plain-bg-hover) transition-colors" aria-label="Next Month">
-                <Icon name="fa7-solid:chevron-right" class="text-sm" />
+            <button id="next-month-btn" class="calendar-nav-btn text-neutral-500 dark:text-neutral-400" aria-label="Next Month">
+                <Icon name="fa7-solid:chevron-right" class="text-xs" />
             </button>
         </div>
     </div>
@@ -79,9 +79,9 @@ const calendarConfig = {
     <!-- 日历视图容器 -->
     <div id="calendar-view-container">
       <!-- 星期标题 -->
-      <div class="weekdays grid grid-cols-7 gap-1 mb-2">
+      <div class="weekdays grid grid-cols-7 gap-1 mb-1.5">
         {weekDays.map(day => (
-          <div class="text-center text-xs text-neutral-500 dark:text-neutral-400 font-medium">
+          <div class="text-center text-[11px] tracking-wide text-neutral-400 dark:text-neutral-500 font-medium">
             {day}
           </div>
         ))}
@@ -105,8 +105,8 @@ const calendarConfig = {
     
     <!-- 文章列表 -->
     <div id="calendar-posts" class="mt-3">
-      <div class="border-t border-neutral-200 dark:border-neutral-700 mb-2" id="calendar-posts-divider" style="display: none;"></div>
-      <div class="flex flex-col gap-1 max-h-48 overflow-y-auto custom-scrollbar" id="calendar-posts-list">
+      <div class="border-t border-(--line-divider) mb-2" id="calendar-posts-divider" style="display: none;"></div>
+      <div class="flex flex-col max-h-48 overflow-y-auto custom-scrollbar divide-y divide-(--line-divider)" id="calendar-posts-list">
         <!-- 将由 JavaScript 填充 -->
       </div>
     </div>
@@ -120,18 +120,111 @@ const calendarConfig = {
 </script>
 
 <style>
+  :global(.calendar-nav-btn) {
+    width: 1.9rem;
+    height: 1.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  :global(.calendar-nav-btn:hover) {
+    background-color: var(--btn-plain-bg-hover);
+    border-color: var(--line-divider);
+    color: var(--primary);
+  }
+
+  :global(.calendar-nav-btn:active) {
+    background-color: var(--btn-plain-bg-active);
+  }
+
+  :global(.calendar-heading) {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+    padding: 0.125rem 0.4rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  :global(.calendar-heading:hover) {
+    background-color: var(--btn-plain-bg-hover);
+    color: var(--primary);
+  }
+
   :global(.calendar-day) {
-    transition: all 0.2s ease;
-    min-height: 32px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid transparent;
+    transition:
+      background-color 0.18s ease,
+      transform 0.18s ease,
+      border-color 0.18s ease;
+  }
+
+  :global(.calendar-day[data-has-post="true"]) {
+    font-weight: 600;
   }
 
   :global(.calendar-day[data-has-post="true"]:hover) {
-    transform: translateY(-2px);
+    background-color: var(--btn-plain-bg-hover);
+    transform: translateY(-1px);
+  }
+
+  :global(.calendar-day.calendar-day-today) {
+    border-color: color-mix(in oklch, var(--primary) 55%, transparent);
+    color: var(--primary);
   }
 
   /* 自定义选中日期样式 */
-  :global(.calendar-day-selected) {
-    background-color: var(--btn-regular-bg);
-    border-radius: 0.25rem;
+  :global(.calendar-day.calendar-day-selected) {
+    background-color: color-mix(in oklch, var(--primary) 16%, transparent);
+    border-color: color-mix(in oklch, var(--primary) 60%, transparent);
+    color: var(--primary);
+    border-radius: 0.375rem;
+  }
+
+  :global(.calendar-pick) {
+    position: relative;
+    padding: 0.5rem 0.25rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  :global(.calendar-pick:hover) {
+    background-color: var(--btn-plain-bg-hover);
+    border-color: var(--line-divider);
+  }
+
+  :global(.calendar-pick.calendar-pick-active) {
+    color: var(--primary);
+    font-weight: 700;
+    background-color: color-mix(in oklch, var(--primary) 10%, transparent);
+    border-color: color-mix(in oklch, var(--primary) 35%, transparent);
   }
 </style>

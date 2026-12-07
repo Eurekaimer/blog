@@ -29,45 +29,53 @@ const postUrl = sourceLink || decodeURIComponent(Astro.url.toString());
 ---
 
 <div
-  class={`relative transition overflow-hidden bg-(--license-block-bg) py-5 px-6 ${className}`}
+  class={`relative transition overflow-hidden rounded-xl border border-(--line-divider) bg-(--license-block-bg) py-5 px-6 ${className}`}
 >
-  <div class="transition font-bold text-black/75 dark:text-white/75">
-    {title}
-  </div>
-  <a href={postUrl} class="link text-(--primary)">
-    {postUrl}
-  </a>
-  <div class="flex gap-6 mt-2">
-    <div>
-      <div class="transition text-black/30 dark:text-white/30 text-sm">
-        {text(I18nKey.author)}
-      </div>
-      <div class="transition text-black/75 dark:text-white/75 line-clamp-2">
-        {author || profileConf.name}
+  <div class="relative z-10">
+    <div class="flex items-center gap-2.5 mb-1.5">
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-(--btn-regular-bg) text-(--primary) transition">
+        <Icon name="fa7-brands:creative-commons" class="text-sm" aria-hidden="true" />
+      </span>
+      <div class="min-w-0 transition font-bold text-black/80 dark:text-white/80 truncate">
+        {title}
       </div>
     </div>
-    <div>
-      <div class="transition text-black/30 dark:text-white/30 text-sm">
-        {text(I18nKey.publishedAt)}
+    <a href={postUrl} class="link text-(--primary) text-sm hover:underline underline-offset-2">
+      {postUrl}
+    </a>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 mt-3">
+      <div class="min-w-0">
+        <div class="transition text-black/35 dark:text-white/35 text-[11px] tracking-wide">
+          {text(I18nKey.author)}
+        </div>
+        <div class="transition text-black/75 dark:text-white/75 line-clamp-2">
+          {author || profileConf.name}
+        </div>
       </div>
-      <div class="transition text-black/75 dark:text-white/75 line-clamp-2">
-        {formatDateToYYYYMMDD(pubDate)}
+      <div class="min-w-0">
+        <div class="transition text-black/35 dark:text-white/35 text-[11px] tracking-wide">
+          {text(I18nKey.publishedAt)}
+        </div>
+        <div class="transition text-black/75 dark:text-white/75 tabular-nums line-clamp-2">
+          {formatDateToYYYYMMDD(pubDate)}
+        </div>
       </div>
-    </div>
-    <div>
-      <div class="transition text-black/30 dark:text-white/30 text-sm">
-        {text(I18nKey.license)}
+      <div class="min-w-0">
+        <div class="transition text-black/35 dark:text-white/35 text-[11px] tracking-wide">
+          {text(I18nKey.license)}
+        </div>
+        <a
+          href={licenseName ? licenseUrl || undefined : licenseConf.url}
+          target="_blank"
+          class="link text-(--primary) tabular-nums line-clamp-2 hover:underline underline-offset-2"
+          >{licenseName || licenseConf.name}</a
+        >
       </div>
-      <a
-        href={licenseName ? licenseUrl || undefined : licenseConf.url}
-        target="_blank"
-        class="link text-(--primary) line-clamp-2"
-        >{licenseName || licenseConf.name}</a
-      >
     </div>
   </div>
   <Icon
     name="fa7-brands:creative-commons"
-    class="transition text-[15rem] absolute pointer-events-none right-6 top-1/2 -translate-y-1/2 text-black/5 dark:text-white/5"
+    class="transition text-[13rem] absolute pointer-events-none right-2 top-1/2 -translate-y-1/2 text-black/5 dark:text-white/5"
+    aria-hidden="true"
   />
 </div>

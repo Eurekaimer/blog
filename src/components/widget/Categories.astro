@@ -37,16 +37,40 @@ const archivePath = url("/archive/");
                 class={className} style={style}
 >
     <div id="categories-widget-data" class="hidden" data-archive-path={archivePath}></div>
-    {categories.map((c) =>
-        <ButtonLink
-            url={c.url}
-            badge={String(c.count)}
-            label={`View all posts in the ${c.name.trim()} category`}
-        >
-            {c.name.trim()}
-        </ButtonLink>
-    )}
+    <div class="flex flex-col gap-0.5">
+        {categories.map((c) =>
+            <ButtonLink
+                url={c.url}
+                badge={String(c.count)}
+                label={`View all posts in the ${c.name.trim()} category`}
+            >
+                {c.name.trim()}
+            </ButtonLink>
+        )}
+    </div>
 </WidgetLayout>
+
+<style>
+  :global(#categories button) {
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    transition:
+      background-color 0.18s ease,
+      border-color 0.18s ease,
+      color 0.18s ease,
+      padding-left 0.18s ease;
+  }
+
+  :global(#categories button:hover) {
+    border-color: var(--line-divider);
+  }
+
+  :global(#categories button div.min-w-8) {
+    border: 1px solid color-mix(in oklch, var(--primary) 18%, transparent);
+    border-radius: 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
 
 <script>
   function updateBannerTitleFromCategory() {

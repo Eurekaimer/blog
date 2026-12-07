@@ -114,6 +114,17 @@ function setupCalendar(root: HTMLElement) {
 			nextBtn.style.visibility = currentView === "year" ? "hidden" : "visible";
 	}
 
+	function postRowHtml(post: CalendarPost) {
+		const date = new Date(post.published);
+		const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
+		return `
+        <a href="${postUrlPrefix}${post.id}/" class="calendar-post flex items-center justify-between gap-2 text-[13px] leading-5 text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-1.5 py-1.5 rounded-md hover:bg-(--btn-plain-bg-hover)">
+          <span class="truncate">${post.title}</span>
+          <span class="text-[11px] tabular-nums text-neutral-400 dark:text-neutral-500 shrink-0">${dateStr}</span>
+        </a>
+      `;
+	}
+
 	function showMonthlyPosts(currentMonthPosts: CalendarPost[]) {
 		const postsWrapper = query("#calendar-posts");
 		const postsList = query("#calendar-posts-list");
@@ -124,18 +135,7 @@ function setupCalendar(root: HTMLElement) {
 		}
 
 		if (postsList) {
-			postsList.innerHTML = currentMonthPosts
-				.map((post) => {
-					const date = new Date(post.published);
-					const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
-					return `
-        <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded hover:bg-(--btn-plain-bg-hover)">
-          <span class="truncate">${post.title}</span>
-          <span class="text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap">${dateStr}</span>
-        </a>
-      `;
-				})
-				.join("");
+			postsList.innerHTML = currentMonthPosts.map(postRowHtml).join("");
 		}
 
 		if (divider) {
@@ -179,18 +179,7 @@ function setupCalendar(root: HTMLElement) {
 						postsWrapper.style.display = "block";
 					}
 
-					postsList.innerHTML = posts
-						.map((post) => {
-							const date = new Date(post.published);
-							const dateStr = `${date.getMonth() + 1}-${date.getDate()}`;
-							return `
-            <a href="${postUrlPrefix}${post.id}/" class="flex justify-between items-center text-sm text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-2 py-1 rounded hover:bg-(--btn-plain-bg-hover)">
-              <span class="truncate">${post.title}</span>
-              <span class="text-xs text-neutral-500 dark:text-neutral-400 ml-2 whitespace-nowrap">${dateStr}</span>
-            </a>
-          `;
-						})
-						.join("");
+					postsList.innerHTML = posts.map(postRowHtml).join("");
 
 					if (divider) {
 						divider.style.display = "block";
@@ -226,20 +215,20 @@ function setupCalendar(root: HTMLElement) {
 		calendarGrid.innerHTML = calendarDays
 			.map(({ day, hasPost, count, dateKey }) => {
 				const isToday = day === today.getDate() && isCurrentMonth;
-				const classes = [
-					"calendar-day aspect-square flex items-center justify-center rounded text-sm relative cursor-pointer",
-				];
+				const classes = ["calendar-day"];
 
 				if (!day) {
-					classes.push("text-neutral-400 dark:text-neutral-600");
+					classes.push("text-neutral-300 dark:text-neutral-700");
 				} else if (!hasPost) {
-					classes.push("text-neutral-700 dark:text-neutral-300");
+					classes.push("text-neutral-600 dark:text-neutral-400");
 				} else {
-					classes.push("text-neutral-900 dark:text-neutral-100 font-bold");
+					classes.push(
+						"text-neutral-900 dark:text-neutral-100 cursor-pointer",
+					);
 				}
 
 				if (isToday) {
-					classes.push("ring-2 ring-(--primary)");
+					classes.push("calendar-day-today");
 				}
 
 				return `
@@ -249,8 +238,8 @@ function setupCalendar(root: HTMLElement) {
           data-has-post="${hasPost}"
         >
           ${day || ""}
-          ${hasPost ? '<span class="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-(--primary)"></span>' : ""}
-          ${hasPost && count > 1 ? `<span class="absolute top-0 right-0 text-[10px] text-(--primary) font-bold">${count}</span>` : ""}
+          ${hasPost ? '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-(--primary)"></span>' : ""}
+          ${hasPost && count > 1 ? `<span class="absolute top-0.5 right-1 text-[9px] leading-none text-(--primary) font-bold tabular-nums">${count}</span>` : ""}
         </div>
       `;
 			})
@@ -282,11 +271,9 @@ function setupCalendar(root: HTMLElement) {
 
 		container.innerHTML = monthNames
 			.map((name, index) => {
-				const classes = [
-					"p-2 text-center text-sm rounded cursor-pointer hover:bg-(--btn-plain-bg-hover) transition-colors relative",
-				];
+				const classes = ["calendar-pick"];
 				if (index === displayMonth) {
-					classes.push("text-(--primary) font-bold bg-(--btn-plain-bg-hover)");
+					classes.push("calendar-pick-active");
 				} else {
 					classes.push("text-neutral-700 dark:text-neutral-300");
 				}
@@ -317,11 +304,9 @@ function setupCalendar(root: HTMLElement) {
 
 		container.innerHTML = availableYears
 			.map((year) => {
-				const classes = [
-					"p-2 text-center text-sm rounded cursor-pointer hover:bg-(--btn-plain-bg-hover) transition-colors relative",
-				];
+				const classes = ["calendar-pick"];
 				if (year === displayYear) {
-					classes.push("text-(--primary) font-bold bg-(--btn-plain-bg-hover)");
+					classes.push("calendar-pick-active");
 				} else {
 					classes.push("text-neutral-700 dark:text-neutral-300");
 				}

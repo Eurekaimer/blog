@@ -21,14 +21,17 @@ const relatedIds = JSON.stringify(relatedPosts.map((p) => p.id));
   {relatedPosts.length > 0 && (
     <div class="card-base p-5 md:p-6 flex flex-col">
       <div class="flex items-center gap-2 pb-3 mb-1 border-b border-dashed border-(--line-divider)">
-        <Icon
-          name="material-symbols:signpost"
-          class="text-xl text-(--primary)"
-        />
-        <span class="text-base font-bold text-black/75 dark:text-white/75 transition">
+        <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-(--btn-regular-bg) text-(--primary) transition">
+          <Icon
+            name="material-symbols:signpost"
+            class="text-sm"
+            aria-hidden="true"
+          />
+        </span>
+        <span class="text-sm font-bold text-black/75 dark:text-white/75 transition">
           {i18n(I18nKey.relatedPosts)}
         </span>
-        <span class="ml-auto text-xs px-2 py-0.5 rounded-full bg-(--btn-regular-bg) text-(--btn-content) transition">
+        <span class="ml-auto text-[11px] font-medium px-2 py-0.5 rounded-full border border-(--line-divider) bg-[var(--btn-regular-bg)]/50 text-50 transition">
           {i18n(I18nKey.smartRecommend)}
         </span>
       </div>
@@ -37,11 +40,11 @@ const relatedIds = JSON.stringify(relatedPosts.map((p) => p.id));
           href={getPostUrlBySlug(post.id)}
           class:list={[
             "group flex items-center gap-3 px-3 py-3 -mx-1 rounded-lg",
-            "transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98]",
+            "transition-all hover:bg-(--btn-plain-bg-hover) active:scale-[0.99]",
             idx < relatedPosts.length - 1 && "border-b border-dashed border-(--line-divider)",
           ]}
         >
-          <div class="shrink-0 w-6 h-6 rounded-md bg-(--enter-btn-bg) text-(--primary) flex items-center justify-center text-sm font-bold transition">
+          <div class="shrink-0 w-6 h-6 rounded-md bg-(--enter-btn-bg) text-(--primary) ring-1 ring-inset ring-black/5 dark:ring-white/5 flex items-center justify-center text-xs font-bold tabular-nums transition">
             {idx + 1}
           </div>
           <div class="flex-1 min-w-0">
@@ -50,7 +53,7 @@ const relatedIds = JSON.stringify(relatedPosts.map((p) => p.id));
             </div>
             <div class="flex items-center gap-1.5 text-xs text-black/30 dark:text-white/30 transition mt-0.5">
               {post.data.category && (
-                <span class="shrink-0 px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-black/40 dark:text-white/40">
+                <span class="shrink-0 px-1.5 py-0.5 rounded border border-(--line-divider) bg-[var(--btn-regular-bg)]/50 text-black/40 dark:text-white/40">
                   {post.data.category}
                 </span>
               )}
@@ -60,6 +63,7 @@ const relatedIds = JSON.stringify(relatedPosts.map((p) => p.id));
           <Icon
             name="material-symbols:chevron-right-rounded"
             class="shrink-0 text-xl text-black/15 dark:text-white/15 transition group-hover:text-(--primary) group-hover:translate-x-0.5"
+            aria-hidden="true"
           />
         </a>
       ))}
@@ -69,14 +73,17 @@ const relatedIds = JSON.stringify(relatedPosts.map((p) => p.id));
   {/* 右栏：随机文章（客户端 fetch 渲染） */}
   <div class="card-base p-5 md:p-6 flex flex-col">
     <div class="flex items-center gap-2 pb-3 mb-1 border-b border-dashed border-(--line-divider)">
-      <Icon
-        name="material-symbols:recommend"
-        class="text-xl text-(--primary)"
-      />
-      <span class="text-base font-bold text-black/75 dark:text-white/75 transition">
+      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-(--btn-regular-bg) text-(--primary) transition">
+        <Icon
+          name="material-symbols:recommend"
+          class="text-sm"
+          aria-hidden="true"
+        />
+      </span>
+      <span class="text-sm font-bold text-black/75 dark:text-white/75 transition">
         {i18n(I18nKey.randomPosts)}
       </span>
-      <span class="ml-auto text-xs px-2 py-0.5 rounded-full bg-(--btn-regular-bg) text-(--btn-content) transition">
+      <span class="ml-auto text-[11px] font-medium px-2 py-0.5 rounded-full border border-(--line-divider) bg-[var(--btn-regular-bg)]/50 text-50 transition">
         {i18n(I18nKey.randomRecommend)}
       </span>
     </div>
@@ -124,11 +131,11 @@ function renderRandomPosts() {
 
       var a = document.createElement('a');
       a.href = href;
-      a.className = 'group flex items-center gap-3 px-3 py-3 -mx-1 rounded-lg transition-all hover:bg-black/5 dark:hover:bg-white/5 active:scale-[0.98]'
+      a.className = 'group flex items-center gap-3 px-3 py-3 -mx-1 rounded-lg transition-all hover:bg-(--btn-plain-bg-hover) active:scale-[0.99]'
         + (idx < picked.length - 1 ? ' border-b border-dashed border-(--line-divider)' : '');
 
       var num = document.createElement('div');
-      num.className = 'shrink-0 w-6 h-6 rounded-md bg-(--enter-btn-bg) text-(--primary) flex items-center justify-center text-sm font-bold transition';
+      num.className = 'shrink-0 w-6 h-6 rounded-md bg-(--enter-btn-bg) text-(--primary) ring-1 ring-inset ring-black/5 dark:ring-white/5 flex items-center justify-center text-xs font-bold tabular-nums transition';
       num.textContent = String(idx + 1);
 
       var content = document.createElement('div');
@@ -143,7 +150,7 @@ function renderRandomPosts() {
 
       if (post.category) {
         var cat = document.createElement('span');
-        cat.className = 'shrink-0 px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-black/40 dark:text-white/40';
+        cat.className = 'shrink-0 px-1.5 py-0.5 rounded border border-(--line-divider) bg-[var(--btn-regular-bg)]/50 text-black/40 dark:text-white/40';
         cat.textContent = post.category;
         meta.appendChild(cat);
       }
