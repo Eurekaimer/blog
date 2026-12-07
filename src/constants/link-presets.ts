@@ -23,21 +23,6 @@ export const LinkPresets: { [key in LinkPreset]: NavBarLink } = {
 		url: "/moments/",
 		icon: "material-symbols:chat-bubble-outline-rounded",
 	},
-	[LinkPreset.Friends]: {
-		name: i18n(I18nKey.friends),
-		url: "/friends/",
-		icon: "material-symbols:group",
-	},
-	[LinkPreset.Sponsor]: {
-		name: i18n(I18nKey.sponsor),
-		url: "/sponsor/",
-		icon: "material-symbols:favorite",
-	},
-	[LinkPreset.Guestbook]: {
-		name: i18n(I18nKey.guestbook),
-		url: "/guestbook/",
-		icon: "material-symbols:chat",
-	},
 	[LinkPreset.Bangumi]: {
 		name: i18n(I18nKey.bangumi),
 		url: "/bangumi/",

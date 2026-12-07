@@ -1,0 +1,72 @@
+---
+import { Icon } from "astro-icon/components";
+import SharePoster from "@/components/misc/SharePoster.svelte";
+import I18nKey from "@/i18n/i18nKey";
+import { getTranslation, i18n } from "@/i18n/translation";
+import { siteConfig } from "@config/siteConfig";
+
+interface Props {
+	title: string;
+	author: string;
+	description: string;
+	lang?: string;
+	pubDate: string;
+	coverImage?: string;
+	url: string;
+	siteTitle: string;
+	avatar?: string;
+}
+
+const {
+	title,
+	author,
+	description,
+	lang,
+	pubDate,
+	coverImage,
+	url,
+	siteTitle,
+	avatar,
+} = Astro.props;
+
+const labels = lang ? getTranslation(lang) : undefined;
+const text = (key: I18nKey) => labels?.[key] ?? i18n(key);
+---
+
+{
+  siteConfig.sharePoster && (
+    <div class="mb-6 rounded-xl onload-animation">
+      <div class="p-6 bg-(--license-block-bg) rounded-xl">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3 flex-1">
+            <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shrink-0">
+              <Icon name="material-symbols:share" class="text-2xl" />
+            </div>
+            <div>
+              <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-1">
+                {text(I18nKey.shareOnSocial)}
+              </h3>
+              <p class="text-sm text-neutral-600 dark:text-neutral-400">
+                {text(I18nKey.shareOnSocialDescription)}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <SharePoster
+              client:visible
+              title={title}
+              author={author}
+              description={description}
+              lang={lang}
+              pubDate={pubDate}
+              coverImage={coverImage}
+              url={url}
+              siteTitle={siteTitle}
+              avatar={avatar}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
