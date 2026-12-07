@@ -2,18 +2,18 @@
 
 > I’ve wrestled with myself long enough. I’d rather be myself.
 
-I’m Zhige (Eurekaimer), a statistics undergrad headed to the University of Science and Technology of China to keep studying probability and statistics. I spent the first half of college buried in measure theory, real analysis, and probability limit theorems, thinking I’d stay in academia. Doing research and seeing papers written to hit targets made me want to go back to my own desk. These days I’d rather open the book, work through the math, and run the code myself.
+Hi, I’m Zhige, a yuri enthusiast. The girl in my avatar is my favorite character: ==**Komari Chika**== (from *Too Many Losing Heroines!*).
 
-## How I ended up on Linux
+## Minimalism and Linux
 
-In high school, I got my first taste of Linux running Minecraft and Terraria servers with friends. In my third year of university, I put Ubuntu on an external SSD to reproduce a paper. That was it for me. I fell for NixOS’s rollbacks, then moved to CachyOS when the FHS compatibility headaches got old. Now I use Niri, Neovim, Kitty, Ghostty, and a bunch of TUI tools. My favorite part of open source is getting to pick up where someone else left off, then sending my changes back.
+I lean toward minimalism in both tools and workflows — preferring things that stay light, plain, and free of unnecessary layers. After trying various frameworks, I prefer keeping things simple and have moved toward plain HTML for web pages.
 
-## The yuri I keep coming back to
+I run Linux day to day and have spent time with Arch / CachyOS, NixOS, and Gentoo. NixOS’s declarative setup is interesting, though its lack of FHS support can create friction; overall I prefer direct, transparent tools I can inspect myself. I mostly work with Niri, Neovim, and various CLI / TUI utilities so my hands rarely have to leave the keyboard.
 
-Nina Iseri giving the world the finger in *Girls Band Cry* stuck with me. So did the way Naoko Yamada makes letting go feel quiet in *Liz and the Blue Bird*. *Bloom Into You* gets at how hard it can be to accept yourself. I also read 七小皇叔, 扶华, and 闵然 on Changpei and Jinjiang.
+## Yuri and ACG
 
-## What I write here
+Most of my free time goes to yuri and ACG. My favorite work is 『週に一度クラスメイトを買う話』. On the anime side, I have a soft spot for Kyoto Animation and Houbunsha, and often revisit *Girls Band Cry*, *Liz and the Blue Bird*, *K-On!*, and *Bloom Into You*. I also read plenty of yuri web novels on Changpei and Jinjiang, along with audio dramas.
 
-I’ve used MkDocs and tried Zensical. The blog now runs on Astro. I write about yuri, keyboard workflows, what breaks when I code with language models, and things from college I’m still making sense of. I want to take my time with it without a feed picking the topics for me.
+## About this blog
 
-My probability, statistics, deep learning, and algorithms notes live on my [notes site](https://www.eurekaimer.icu/notes). Shorter thoughts go in [Moments](/blog/moments/), and my watch and play histories are on [Bangumi](/blog/bangumi/) and [Steam](/blog/steam/).
+This is a quiet spot for yuri lists and impressions, scattered tinkering notes, and essays. Beyond longer posts, passing thoughts go in [Moments](/blog/moments/), watch and play logs live on [Bangumi](/blog/bangumi/) and [Steam](/blog/steam/), and collected images are in the [Gallery](/blog/gallery/).
