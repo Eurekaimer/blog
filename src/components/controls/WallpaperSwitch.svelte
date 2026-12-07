@@ -5,7 +5,7 @@ import {
 	WALLPAPER_OVERLAY,
 } from "@constants/constants";
 import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
+import { i18n } from "@i18n/translation-client";
 import { getStoredWallpaperMode, setWallpaperMode } from "@utils/setting-utils";
 import { onMount } from "svelte";
 import DropdownItem from "@/components/common/DropdownItem.svelte";

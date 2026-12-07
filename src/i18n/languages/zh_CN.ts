@@ -1,5 +1,5 @@
 import Key from "../i18nKey";
-import type { Translation } from "../translation";
+import type { Translation } from "../translation-core";
 
 export const zh_CN: Translation = {
 	[Key.home]: "主页",

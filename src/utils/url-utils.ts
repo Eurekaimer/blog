@@ -1,5 +1,5 @@
 import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
+import { i18n } from "@i18n/translation-client";
 
 /**
  * 移除文件扩展名（.md, .mdx, .markdown）
