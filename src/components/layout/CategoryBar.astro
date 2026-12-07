@@ -123,6 +123,11 @@ const archiveUrl = url("/archive/");
 </style>
 
 <script>
+  type CategoryBarWindow = Window & {
+    __categoryBarSwupBound?: boolean;
+    __categoryBarResizeBound?: boolean;
+  };
+
   function getCategoryBarState(bar: HTMLElement, currentUrl: URL) {
     const pathname = currentUrl.pathname.replace(/\/$/, "");
     const homePath = (bar.getAttribute("data-home-path") || "/").replace(/\/$/, "");
@@ -238,6 +243,8 @@ const archiveUrl = url("/archive/");
 
     const scroll = bar.querySelector<HTMLElement>(".category-scroll");
     if (!scroll) return;
+    if (scroll.dataset.scrollBound === "true") return;
+    scroll.dataset.scrollBound = "true";
 
     // 鼠标滚轮横向滚动
     scroll.addEventListener("wheel", (e) => {
@@ -248,7 +255,12 @@ const archiveUrl = url("/archive/");
 
     // 监听滚动更新提示图标
     scroll.addEventListener("scroll", updateScrollHint);
-    window.addEventListener("resize", updateScrollHint);
+    // resize 监听绑定在 window 上，跨导航复用，避免重复注册
+    const categoryBarWindow = window as CategoryBarWindow;
+    if (!categoryBarWindow.__categoryBarResizeBound) {
+      categoryBarWindow.__categoryBarResizeBound = true;
+      window.addEventListener("resize", updateScrollHint);
+    }
     updateScrollHint();
   }
 
@@ -283,14 +295,17 @@ const archiveUrl = url("/archive/");
   document.addEventListener("astro:page-load", () => {
     updateCategoryBar();
     initScrollFeatures();
-  });
-  document.addEventListener("swup:contentReplaced", () => {
-    updateCategoryBar();
+    // astro:page-load 由 swup 的 page:view 触发，此时 window.swup 一定可用
+    setupSwupEarlyUpdate();
   });
 
   // 在 Swup 导航时控制 CategoryBar 显示/隐藏
   function setupSwupEarlyUpdate() {
     if (!window.swup?.hooks) return;
+    const categoryBarWindow = window as CategoryBarWindow;
+    if (categoryBarWindow.__categoryBarSwupBound) return;
+    categoryBarWindow.__categoryBarSwupBound = true;
+
     // visit:start: 仅用 visibility 隐藏，保留占位避免内容跳动
     window.swup.hooks.on("visit:start", (visit: any) => {
       const bar = document.getElementById("category-bar");
@@ -306,6 +321,14 @@ const archiveUrl = url("/archive/");
         target.style.display = "";
       }
     });
+
+    // Swup v4 hooks 取代 v3 的 swup:contentReplaced 事件
+    const refreshCategoryBar = () => {
+      updateCategoryBar();
+      initScrollFeatures();
+    };
+    window.swup.hooks.on("content:replace", refreshCategoryBar);
+    window.swup.hooks.on("page:view", refreshCategoryBar);
   }
   if (window.swup?.hooks) {
     setupSwupEarlyUpdate();
