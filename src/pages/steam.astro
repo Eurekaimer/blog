@@ -112,11 +112,38 @@ const topLimit = siteConfig.steam?.topLimit ?? 12;
 const apiBaseUrl = "https://api.steampowered.com/IPlayerService";
 const storeDetailsConcurrency = 6;
 const storeDetailsTimeoutMs = 5000;
+const steamApiTimeoutMs = 15000;
+const steamApiMaxAttempts = 3;
+const steamApiRetryBaseDelayMs = 500;
 
 let games: SteamGame[] = [];
 let recentGames: SteamGame[] = [];
 let fetchStatus: "ok" | "missing_config" | "missing_key" | "empty" | "failed" =
 	"ok";
+
+class SteamApiHttpError extends Error {
+	status: number;
+
+	constructor(method: string, status: number) {
+		super(`Steam API ${method} failed with ${status}`);
+		this.name = "SteamApiHttpError";
+		this.status = status;
+	}
+}
+
+function isTransientSteamApiError(error: unknown) {
+	if (error instanceof SteamApiHttpError) {
+		return error.status === 429 || error.status >= 500;
+	}
+	if (
+		error instanceof Error &&
+		(error.name === "TimeoutError" || error.name === "AbortError")
+	) {
+		return true;
+	}
+	// fetch() rejects with TypeError for DNS, connection reset, and similar failures.
+	return error instanceof TypeError;
+}
 
 async function fetchSteamJson<T>(
 	method: string,
@@ -128,12 +155,30 @@ async function fetchSteamJson<T>(
 	}
 	url.searchParams.set("format", "json");
 
-	const response = await fetch(url);
-	if (!response.ok) {
-		throw new Error(`Steam API ${method} failed with ${response.status}`);
+	let lastError: unknown;
+
+	for (let attempt = 1; attempt <= steamApiMaxAttempts; attempt += 1) {
+		try {
+			const response = await fetch(url, {
+				signal: AbortSignal.timeout(steamApiTimeoutMs),
+			});
+			if (!response.ok) {
+				throw new SteamApiHttpError(method, response.status);
+			}
+
+			return (await response.json()) as T;
+		} catch (error) {
+			lastError = error;
+			if (!isTransientSteamApiError(error) || attempt === steamApiMaxAttempts) {
+				break;
+			}
+			await new Promise((resolve) =>
+				setTimeout(resolve, steamApiRetryBaseDelayMs * 2 ** (attempt - 1)),
+			);
+		}
 	}
 
-	return (await response.json()) as T;
+	throw lastError;
 }
 
 async function mapWithConcurrency<T, U>(
@@ -815,29 +860,44 @@ const filters = [
 </MainGridLayout>
 
 <script>
-	function initSteamFilters() {
-		const buttons = document.querySelectorAll<HTMLButtonElement>("[data-steam-filter]");
-		const games = document.querySelectorAll<HTMLElement>("[data-steam-game]");
+	const steamFilterActiveClasses = [
+		"bg-(--primary)",
+		"text-white",
+		"shadow-md",
+	];
+	const steamFilterInactiveClasses = [
+		"bg-(--btn-regular-bg)",
+		"text-(--btn-content)",
+		"hover:bg-(--btn-regular-bg-hover)",
+	];
 
-		buttons.forEach((button) => {
-			button.addEventListener("click", () => {
-				const filter = button.dataset.steamFilter || "all";
+	function applySteamFilter(filter: string) {
+		document.querySelectorAll<HTMLButtonElement>("[data-steam-filter]").forEach((button) => {
+			const isActive = button.dataset.steamFilter === filter;
+			button.classList.remove(...(isActive ? steamFilterInactiveClasses : steamFilterActiveClasses));
+			button.classList.add(...(isActive ? steamFilterActiveClasses : steamFilterInactiveClasses));
+		});
 
-				buttons.forEach((item) => {
-					item.classList.remove("bg-(--primary)", "text-white", "shadow-md");
-					item.classList.add("bg-(--btn-regular-bg)", "text-(--btn-content)", "hover:bg-(--btn-regular-bg-hover)");
-				});
-				button.classList.remove("bg-(--btn-regular-bg)", "text-(--btn-content)", "hover:bg-(--btn-regular-bg-hover)");
-				button.classList.add("bg-(--primary)", "text-white", "shadow-md");
+		document.querySelectorAll<HTMLElement>("[data-steam-game]").forEach((game) => {
+			game.hidden = !(
+				filter === "all" ||
+				(filter === "recent" && game.dataset.recent === "true") ||
+				(filter === "unplayed" && game.dataset.unplayed === "true")
+			);
+		});
+	}
 
-				games.forEach((game) => {
-					const shouldShow =
-						filter === "all" ||
-						(filter === "recent" && game.dataset.recent === "true") ||
-						(filter === "unplayed" && game.dataset.unplayed === "true");
-					game.hidden = !shouldShow;
-				});
-			});
+	function applySteamChartRange(range: string | undefined) {
+		if (!range) return;
+
+		document.querySelectorAll<HTMLButtonElement>("[data-steam-chart-tab]").forEach((tab) => {
+			const isActive = tab.dataset.steamChartTab === range;
+			tab.classList.toggle("is-active", isActive);
+			tab.setAttribute("aria-pressed", isActive ? "true" : "false");
+		});
+
+		document.querySelectorAll<HTMLElement>("[data-steam-chart-panel]").forEach((panel) => {
+			panel.hidden = panel.dataset.steamChartPanel !== range;
 		});
 	}
 
@@ -868,47 +928,84 @@ const filters = [
 	}
 
 	function initSteamCoverFallbacks() {
-		const images = document.querySelectorAll<HTMLImageElement>("[data-steam-cover-urls]");
-
-		images.forEach((image) => {
-			image.addEventListener("error", () => loadNextSteamCover(image));
+		document.querySelectorAll<HTMLImageElement>("[data-steam-cover-urls]").forEach((image) => {
+			if (image.dataset.steamCoverBound !== "true") {
+				image.dataset.steamCoverBound = "true";
+				image.addEventListener("error", () => loadNextSteamCover(image));
+			}
 			if (image.complete && image.naturalWidth === 0) {
 				loadNextSteamCover(image);
 			}
 		});
 	}
 
-	function initSteamTrendTabs() {
-		const tabs = document.querySelectorAll<HTMLButtonElement>("[data-steam-chart-tab]");
-		const panels = document.querySelectorAll<HTMLElement>("[data-steam-chart-panel]");
+	function initSteamDefaultState() {
+		const activeTab =
+			document.querySelector<HTMLButtonElement>('[data-steam-chart-tab][aria-pressed="true"]') ||
+			document.querySelector<HTMLButtonElement>("[data-steam-chart-tab].is-active") ||
+			document.querySelector<HTMLButtonElement>("[data-steam-chart-tab]");
+		if (activeTab) applySteamChartRange(activeTab.dataset.steamChartTab);
 
-		tabs.forEach((tab) => {
-			tab.addEventListener("click", () => {
-				const range = tab.dataset.steamChartTab;
+		const activeFilter =
+			document.querySelector<HTMLButtonElement>('[data-steam-filter="all"]') ||
+			document.querySelector<HTMLButtonElement>("[data-steam-filter]");
+		if (activeFilter) applySteamFilter(activeFilter.dataset.steamFilter || "all");
 
-				tabs.forEach((item) => {
-					const isActive = item.dataset.steamChartTab === range;
-					item.classList.toggle("is-active", isActive);
-					item.setAttribute("aria-pressed", isActive ? "true" : "false");
-				});
-
-				panels.forEach((panel) => {
-					panel.hidden = panel.dataset.steamChartPanel !== range;
-				});
-			});
-		});
-	}
-
-	function initSteamPage() {
-		initSteamFilters();
 		initSteamCoverFallbacks();
-		initSteamTrendTabs();
 	}
 
-	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initSteamPage);
-	} else {
-		initSteamPage();
+	function scheduleSteamInit() {
+		window.requestAnimationFrame(initSteamDefaultState);
+	}
+
+	// Layout.astro 仍内联了一份等价实现；两边共用同一个所有权标记，
+	// 先执行的一方负责绑定，避免重复监听（Swup 导航时本脚本会被重新加载）。
+	const steamWindow = window as Window & { __steamInteractionsBound?: boolean };
+	if (!steamWindow.__steamInteractionsBound) {
+		steamWindow.__steamInteractionsBound = true;
+
+		document.addEventListener("click", (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+
+			const filterButton = target.closest<HTMLButtonElement>("[data-steam-filter]");
+			if (filterButton) {
+				applySteamFilter(filterButton.dataset.steamFilter || "all");
+				return;
+			}
+
+			const chartTab = target.closest<HTMLButtonElement>("[data-steam-chart-tab]");
+			if (chartTab) {
+				applySteamChartRange(chartTab.dataset.steamChartTab);
+			}
+		});
+
+		if (document.readyState === "loading") {
+			document.addEventListener("DOMContentLoaded", scheduleSteamInit);
+		} else {
+			scheduleSteamInit();
+		}
+
+		for (const eventName of [
+			"astro:page-load",
+			"astro:after-swap",
+			"swup:contentReplaced",
+			"swup:content:replace",
+			"swup:page:view",
+			"swup:enable",
+		]) {
+			document.addEventListener(eventName, scheduleSteamInit);
+		}
+
+		let swupHooksBound = false;
+		const bindSwupHooks = () => {
+			if (swupHooksBound || !window.swup?.hooks) return;
+			swupHooksBound = true;
+			window.swup.hooks.on("content:replace", scheduleSteamInit);
+			window.swup.hooks.on("page:view", scheduleSteamInit);
+		};
+		bindSwupHooks();
+		document.addEventListener("swup:enable", bindSwupHooks);
 	}
 </script>
 
