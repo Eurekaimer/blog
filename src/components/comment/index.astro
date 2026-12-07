@@ -14,7 +14,8 @@ interface Props {
 
 const { post, customPath } = Astro.props as Props;
 
-// 双语版本共用原稿的评论串：优先使用原稿路径，其次使用自定义路径
+// 评论路径：customPath 优先，其次取原稿文章路径。
+// mapping 为 "specific" 时以该路径作为 term；"pathname" 映射由 Giscus 按实际页面地址关联。
 const postPath = customPath
 	? customPath.replace(/\/$/, "")
 	: post?.collection === "posts"
