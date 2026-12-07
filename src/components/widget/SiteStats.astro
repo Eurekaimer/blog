@@ -99,7 +99,7 @@ const stats = [
 ---
 
 <WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={className} style={style}>
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-2" data-site-stats data-start-date={siteStartDate} data-last-activity={lastActivityDate ?? ""} data-today-text={todayText}>
     {stats.map((stat) => (
       <div class="flex items-center justify-between px-3 py-1.5">
         <div class="flex items-center gap-2.5">
@@ -128,48 +128,8 @@ const stats = [
   </div>
 </WidgetLayout>
 
-<script is:inline define:vars={{ siteStartDate, lastActivityDate, todayText }}>
-  function updateDynamicStats() {
-    const today = new Date();
+<script>
+  import { initSiteStatsWidget } from "@/utils/site-stats-widget";
 
-    // 更新运行天数
-    const startDate = new Date(siteStartDate);
-    const diffTime = Math.abs(today.getTime() - startDate.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    const runningDaysElements = document.querySelectorAll('[data-stat-id="running-days"]');
-    runningDaysElements.forEach((element) => {
-      element.textContent = diffDays.toString();
-    });
-
-    // 更新最后活动时间
-    if (lastActivityDate) {
-      const lastActivity = new Date(lastActivityDate);
-      const timeSinceLastActivity = Math.abs(today.getTime() - lastActivity.getTime());
-      const daysSinceLastUpdate = Math.floor(timeSinceLastActivity / (1000 * 60 * 60 * 24));
-
-      const lastUpdateElements = document.querySelectorAll('[data-stat-id="last-update"]');
-      lastUpdateElements.forEach((element) => {
-        if (daysSinceLastUpdate === 0) {
-          element.textContent = todayText;
-          if (element.nextElementSibling) {
-            element.nextElementSibling.style.display = 'none';
-          }
-        } else {
-          element.textContent = daysSinceLastUpdate.toString();
-          if (element.nextElementSibling) {
-            element.nextElementSibling.style.display = '';
-          }
-        }
-      });
-    }
-  }
-
-  // 页面加载时更新
-  updateDynamicStats();
-
-  // 页面切换时重新更新
-  document.addEventListener("swup:contentReplaced", () => {
-    setTimeout(updateDynamicStats, 100);
-  });
+  initSiteStatsWidget();
 </script>
