@@ -26,34 +26,40 @@ if (footerConfig.enable) {
 
 
 <div
-  class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-32"
+  class="transition border-t border-black/10 dark:border-white/15 my-10 border-dashed mx-8 sm:mx-16 md:mx-24"
 >
 </div>
 
 <div
-  class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-6"
+  class="transition border-dashed border-[oklch(85%_0.01_var(--hue))] dark:border-white/15 rounded-2xl mb-12 flex flex-col items-center justify-center px-2 sm:px-4"
 >
-  <div class="transition text-50 text-sm text-center">
+  <div class="transition text-50 text-center text-[clamp(0.7rem,2.9vw,0.875rem)]">
     <div class="mb-2">
       {customFooterHtml && <div set:html={customFooterHtml} />}
     </div>
-    <div class="m-0.5">
-      &copy; <span id="copyright-year">{currentYear}</span>
-      {profileConfig.name}. All Rights Reserved. /
-      <a
-        class="transition link text-(--primary) font-medium"
-        target="_blank"
-        rel="noopener noreferrer"
-        href={url("rss.xml")}>RSS</a
-      > /
-      <a
-        class="transition link text-(--primary) font-medium"
-        target="_blank"
-        rel="noopener noreferrer"
-        href={url("sitemap-index.xml")}>Sitemap</a
+    <div class="m-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1">
+      <span class="whitespace-nowrap"
+        >&copy; <span id="copyright-year">{currentYear}</span>
+        {profileConfig.name}. All Rights Reserved.</span
       >
+      <span class="inline-flex items-center gap-x-1.5 whitespace-nowrap">
+        <span class="opacity-50" aria-hidden="true">/</span>
+        <a
+          class="transition link text-(--primary) font-medium"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={url("rss.xml")}>RSS</a
+        >
+        <span class="opacity-50" aria-hidden="true">/</span>
+        <a
+          class="transition link text-(--primary) font-medium"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={url("sitemap-index.xml")}>Sitemap</a
+        >
+      </span>
     </div>
-    <div class="m-0.5">
+    <div class="m-0.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 whitespace-nowrap">
       Powered by
       <a
         class="transition link text-(--primary) font-medium"
