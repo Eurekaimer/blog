@@ -607,22 +607,25 @@ const filters = [
 <MainGridLayout title={i18n(I18nKey.steam)} description={i18n(I18nKey.steamDescription)}>
 	<div class="flex w-full rounded-(--radius-large) overflow-hidden relative min-h-32">
 		<div class="card-base z-10 px-5 sm:px-9 py-6 relative w-full">
-			<div class="mb-6">
-				<div class="flex items-center gap-3 mb-3">
-					<div class="h-8 w-8 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70">
-						<Icon name="fa7-brands:steam" class="text-[1.3rem]" />
-					</div>
-					<div class="text-3xl font-bold text-neutral-900 dark:text-neutral-100">
+			<header class="page-header mb-6">
+				<span class="page-badge" aria-hidden="true">
+					<Icon name="fa7-brands:steam" class="text-[1.45rem]" />
+				</span>
+				<div class="min-w-0 flex-1">
+					<h1 class="text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
 						{i18n(I18nKey.steam)}
+					</h1>
+					<p class="mt-2 max-w-2xl text-base leading-relaxed text-neutral-600 dark:text-neutral-400">
+						{i18n(I18nKey.steamDescription)}
+					</p>
+					<div class="mt-3 flex flex-wrap items-center gap-2">
+						<span class="page-meta-pill">
+							<Icon name="material-symbols:schedule" class="text-[0.95rem]" aria-hidden="true" />
+							<span>数据更新于 {buildTime}</span>
+						</span>
 					</div>
 				</div>
-				<p class="text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-					{i18n(I18nKey.steamDescription)}
-				</p>
-				<p class="text-xs text-neutral-500 dark:text-neutral-500 mt-2">
-					数据更新于 {buildTime}
-				</p>
-			</div>
+			</header>
 
 			{fetchStatus === "ok" ? (
 				<>
@@ -686,8 +689,24 @@ const filters = [
 										role="img"
 										aria-label={`${chart.title}新增游玩时间折线图`}
 									>
+										<defs>
+											<linearGradient
+												id={`steam-chart-fill-${chart.range}`}
+												x1="0"
+												y1="0"
+												x2="0"
+												y2="1"
+											>
+												<stop offset="0%" style="stop-color: var(--primary); stop-opacity: 0.3" />
+												<stop offset="100%" style="stop-color: var(--primary); stop-opacity: 0" />
+											</linearGradient>
+										</defs>
 										<path class="steam-chart-grid" d={chart.gridPath} />
-										<path class="steam-chart-area" d={chart.areaPath} />
+										<path
+											class="steam-chart-area"
+											d={chart.areaPath}
+											fill={`url(#steam-chart-fill-${chart.range})`}
+										/>
 										<path class="steam-chart-line" d={chart.path} />
 										{chart.points
 											.filter((point) => point.isMarker)
@@ -700,6 +719,8 @@ const filters = [
 													cx={point.x}
 													cy={point.y}
 													r={point.minutes > 0 ? 4 : 2.5}
+													tabindex="0"
+													focusable="true"
 												>
 													<title>{`${point.label}：${formatHours(point.minutes)}`}</title>
 												</circle>
@@ -766,7 +787,14 @@ const filters = [
 						<div class="steam-top-grid">
 							{topGames.map((game, index) => (
 								<a class="steam-top-item" href={getStoreUrl(game.appid)} target="_blank" rel="noopener noreferrer nofollow">
-									<span class="steam-rank">#{index + 1}</span>
+									<span
+										class:list={[
+											"steam-rank",
+											{ "is-top": index < 3, "is-first": index === 0 },
+										]}
+									>
+										{index + 1}
+									</span>
 									<span class="truncate">{game.name}</span>
 									<strong>{formatHours(game.playtime_forever)}</strong>
 								</a>
@@ -778,6 +806,7 @@ const filters = [
 						{filters.map((filter) => (
 							<button
 								class:list={[
+									"steam-filter-pill",
 									"px-3 py-1 rounded-full text-xs font-medium transition-all duration-200",
 									{
 										"bg-(--primary) text-white shadow-md": filter.value === "all",
@@ -786,6 +815,7 @@ const filters = [
 								]}
 								type="button"
 								data-steam-filter={filter.value}
+								aria-pressed={filter.value === "all" ? "true" : "false"}
 							>
 								{filter.label}
 								<span class="ml-1">({filter.count})</span>
@@ -876,6 +906,7 @@ const filters = [
 			const isActive = button.dataset.steamFilter === filter;
 			button.classList.remove(...(isActive ? steamFilterInactiveClasses : steamFilterActiveClasses));
 			button.classList.add(...(isActive ? steamFilterActiveClasses : steamFilterInactiveClasses));
+			button.setAttribute("aria-pressed", isActive ? "true" : "false");
 		});
 
 		document.querySelectorAll<HTMLElement>("[data-steam-game]").forEach((game) => {
@@ -960,7 +991,10 @@ const filters = [
 
 	// Layout.astro 仍内联了一份等价实现；两边共用同一个所有权标记，
 	// 先执行的一方负责绑定，避免重复监听（Swup 导航时本脚本会被重新加载）。
-	const steamWindow = window as Window & { __steamInteractionsBound?: boolean };
+	const steamWindow = window as Window & {
+		__steamInteractionsBound?: boolean;
+		__steamFilterA11yBound?: boolean;
+	};
 	if (!steamWindow.__steamInteractionsBound) {
 		steamWindow.__steamInteractionsBound = true;
 
@@ -1007,9 +1041,63 @@ const filters = [
 		bindSwupHooks();
 		document.addEventListener("swup:enable", bindSwupHooks);
 	}
+
+	// Layout 的内联实现只切换视觉 class，不维护 aria-pressed。
+	// 页面脚本单独同步无障碍状态，不受上面的交互所有权标记影响。
+	if (!steamWindow.__steamFilterA11yBound) {
+		steamWindow.__steamFilterA11yBound = true;
+		document.addEventListener("click", (event) => {
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const filterButton = target.closest<HTMLButtonElement>("[data-steam-filter]");
+			if (!filterButton) return;
+
+			document.querySelectorAll<HTMLButtonElement>("[data-steam-filter]").forEach((button) => {
+				button.setAttribute("aria-pressed", button === filterButton ? "true" : "false");
+			});
+		});
+	}
 </script>
 
 <style>
+	.page-header {
+		display: flex;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+
+	.page-badge {
+		display: inline-flex;
+		flex: 0 0 auto;
+		align-items: center;
+		justify-content: center;
+		width: 3rem;
+		height: 3rem;
+		border-radius: 1rem;
+		color: var(--primary);
+		background: linear-gradient(
+			140deg,
+			color-mix(in oklab, var(--primary) 24%, var(--card-bg)),
+			color-mix(in oklab, var(--primary) 8%, var(--card-bg))
+		);
+		border: 1px solid color-mix(in oklab, var(--primary) 30%, var(--line-divider));
+		box-shadow: 0 12px 26px -18px color-mix(in oklab, var(--primary) 75%, transparent);
+	}
+
+	.page-meta-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		border: 1px solid var(--line-divider);
+		border-radius: 999px;
+		background: var(--btn-regular-bg);
+		color: var(--content-meta);
+		padding: 0.32rem 0.7rem;
+		font-size: 0.72rem;
+		line-height: 1.2;
+		font-variant-numeric: tabular-nums;
+	}
+
 	.steam-summary-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1031,32 +1119,57 @@ const filters = [
 	}
 
 	.steam-stat {
-		border-radius: 8px;
+		position: relative;
+		overflow: hidden;
+		border-radius: 10px;
+		background: linear-gradient(
+			180deg,
+			color-mix(in oklab, var(--primary) 5%, var(--card-bg)),
+			var(--card-bg) 60%
+		);
 		padding: 0.85rem;
 		min-width: 0;
+		box-shadow: 0 12px 24px -22px rgba(0, 0, 0, 0.55);
+	}
+
+	.steam-stat::before {
+		content: "";
+		position: absolute;
+		inset: 0 0 auto;
+		height: 3px;
+		background: linear-gradient(
+			90deg,
+			color-mix(in oklab, var(--primary) 65%, transparent),
+			transparent
+		);
 	}
 
 	.steam-stat span {
 		display: block;
-		color: var(--text-color-secondary);
+		color: var(--content-meta);
 		font-size: 0.75rem;
 		margin-bottom: 0.25rem;
 	}
 
 	.steam-stat strong {
 		display: block;
-		color: var(--text-color);
+		color: inherit;
 		font-size: 1.15rem;
 		line-height: 1.35;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.steam-trend {
 		border: 1px solid var(--line-divider);
-		border-radius: 8px;
-		background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(59, 130, 246, 0.08));
+		border-radius: 12px;
+		background: linear-gradient(
+			160deg,
+			color-mix(in oklab, var(--primary) 7%, var(--card-bg)),
+			var(--card-bg) 70%
+		);
 		padding: 0.9rem;
 	}
 
@@ -1070,7 +1183,7 @@ const filters = [
 
 	.steam-trend-subtitle {
 		margin: 0;
-		color: var(--text-color-secondary);
+		color: var(--content-meta);
 		font-size: 0.78rem;
 		line-height: 1.5;
 	}
@@ -1078,29 +1191,43 @@ const filters = [
 	.steam-trend-tabs {
 		display: inline-flex;
 		flex: 0 0 auto;
-		gap: 0.25rem;
+		gap: 0.2rem;
 		border: 1px solid var(--line-divider);
 		border-radius: 999px;
-		background: var(--card-bg);
-		padding: 0.2rem;
+		background: var(--btn-regular-bg);
+		padding: 0.22rem;
 	}
 
 	.steam-trend-tab {
 		border: 0;
 		border-radius: 999px;
 		background: transparent;
-		color: var(--text-color-secondary);
+		color: var(--btn-content);
 		cursor: pointer;
 		font-size: 0.76rem;
 		font-weight: 700;
 		line-height: 1;
-		padding: 0.45rem 0.7rem;
-		transition: background-color 0.15s ease, color 0.15s ease;
+		padding: 0.45rem 0.75rem;
+		font-variant-numeric: tabular-nums;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease,
+			box-shadow 0.15s ease;
+	}
+
+	.steam-trend-tab:hover {
+		background: var(--btn-regular-bg-hover);
+	}
+
+	.steam-trend-tab:focus-visible {
+		outline: 2px solid color-mix(in oklab, var(--primary) 65%, transparent);
+		outline-offset: 2px;
 	}
 
 	.steam-trend-tab.is-active {
 		background: var(--primary);
-		color: white;
+		color: #fff;
+		box-shadow: 0 6px 14px -10px color-mix(in oklab, var(--primary) 80%, transparent);
 	}
 
 	.steam-trend-panel[hidden] {
@@ -1109,8 +1236,8 @@ const filters = [
 
 	.steam-chart-wrap {
 		border: 1px solid var(--line-divider);
-		border-radius: 8px;
-		background: var(--card-bg);
+		border-radius: 10px;
+		background: color-mix(in oklab, var(--primary) 3%, var(--card-bg));
 		overflow: hidden;
 	}
 
@@ -1123,12 +1250,13 @@ const filters = [
 
 	.steam-chart-grid {
 		fill: none;
-		stroke: var(--line-divider);
+		stroke: color-mix(in oklab, var(--line-divider) 85%, transparent);
 		stroke-width: 1;
+		stroke-dasharray: 3 6;
 	}
 
 	.steam-chart-area {
-		fill: rgba(16, 185, 129, 0.16);
+		pointer-events: none;
 	}
 
 	.steam-chart-line {
@@ -1136,23 +1264,37 @@ const filters = [
 		stroke: var(--primary);
 		stroke-linecap: round;
 		stroke-linejoin: round;
-		stroke-width: 3;
+		stroke-width: 2.5;
 	}
 
 	.steam-chart-point {
 		fill: var(--primary);
 		stroke: var(--card-bg);
 		stroke-width: 2;
+		transform-box: fill-box;
+		transform-origin: center;
+		transition:
+			transform 0.15s ease,
+			stroke-width 0.15s ease;
+	}
+
+	.steam-chart-point:hover,
+	.steam-chart-point:focus-visible {
+		transform: scale(1.5);
+		stroke-width: 3;
+		outline: none;
+		filter: drop-shadow(0 0 4px color-mix(in oklab, var(--primary) 60%, transparent));
 	}
 
 	.steam-chart-point.is-empty {
-		fill: var(--text-color-secondary);
+		fill: var(--content-meta);
 		opacity: 0.5;
 	}
 
 	.steam-chart-label {
-		fill: var(--text-color-secondary);
+		fill: var(--content-meta);
 		font-size: 0.7rem;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.steam-trend-stats {
@@ -1164,27 +1306,28 @@ const filters = [
 
 	.steam-trend-stat {
 		border: 1px solid var(--line-divider);
-		border-radius: 8px;
-		background: var(--card-bg);
+		border-radius: 10px;
+		background: color-mix(in oklab, var(--primary) 3%, var(--card-bg));
 		min-width: 0;
 		padding: 0.65rem;
 	}
 
 	.steam-trend-stat span {
 		display: block;
-		color: var(--text-color-secondary);
+		color: var(--content-meta);
 		font-size: 0.72rem;
 		margin-bottom: 0.2rem;
 	}
 
 	.steam-trend-stat strong {
 		display: block;
-		color: var(--text-color);
+		color: inherit;
 		font-size: 1rem;
 		line-height: 1.25;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.steam-trend-stat.tone-up strong,
@@ -1202,9 +1345,24 @@ const filters = [
 		color: #d97706;
 	}
 
+	:global(.dark) .steam-trend-stat.tone-up strong,
+	:global(.dark) .steam-trend-insight.tone-up {
+		color: #4ade80;
+	}
+
+	:global(.dark) .steam-trend-stat.tone-down strong,
+	:global(.dark) .steam-trend-insight.tone-down {
+		color: #38bdf8;
+	}
+
+	:global(.dark) .steam-trend-stat.tone-new strong,
+	:global(.dark) .steam-trend-insight.tone-new {
+		color: #fbbf24;
+	}
+
 	.steam-trend-insight {
 		margin: 0.65rem 0 0;
-		color: var(--text-color-secondary);
+		color: var(--content-meta);
 		font-size: 0.86rem;
 		line-height: 1.65;
 	}
@@ -1238,11 +1396,14 @@ const filters = [
 		align-items: center;
 		gap: 0.65rem;
 		min-width: 0;
-		border-radius: 8px;
+		border-radius: 10px;
 		padding: 0.55rem;
-		color: var(--text-color);
+		color: inherit;
 		text-decoration: none;
-		transition: transform 0.15s ease, background-color 0.15s ease;
+		transition:
+			transform 0.15s ease,
+			background-color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.steam-recent-item:hover,
@@ -1250,14 +1411,27 @@ const filters = [
 	.steam-game-card:hover {
 		background: var(--btn-regular-bg-hover);
 		transform: translateY(-1px);
+		border-color: color-mix(in oklab, var(--primary) 35%, var(--line-divider));
+	}
+
+	.steam-recent-item:focus-visible,
+	.steam-top-item:focus-visible,
+	.steam-game-card:focus-visible,
+	.steam-filter-pill:focus-visible {
+		outline: 2px solid color-mix(in oklab, var(--primary) 65%, transparent);
+		outline-offset: 2px;
 	}
 
 	.steam-recent-item img,
 	.steam-icon-fallback {
-		width: 32px;
-		height: 32px;
-		border-radius: 7px;
+		width: 34px;
+		height: 34px;
+		border-radius: 8px;
 		flex: 0 0 auto;
+	}
+
+	.steam-recent-item img {
+		box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.6);
 	}
 
 	.steam-icon-fallback {
@@ -1265,6 +1439,7 @@ const filters = [
 		align-items: center;
 		justify-content: center;
 		background: var(--btn-regular-bg);
+		color: var(--btn-content);
 	}
 
 	.steam-top-grid {
@@ -1278,22 +1453,48 @@ const filters = [
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		gap: 0.55rem;
 		align-items: center;
-		border-radius: 8px;
+		border-radius: 10px;
 		padding: 0.6rem 0.7rem;
-		color: var(--text-color);
+		color: inherit;
 		text-decoration: none;
-		transition: transform 0.15s ease, background-color 0.15s ease;
+		transition:
+			transform 0.15s ease,
+			background-color 0.15s ease,
+			border-color 0.15s ease;
 	}
 
 	.steam-rank {
-		color: var(--primary);
-		font-size: 0.78rem;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.6rem;
+		height: 1.6rem;
+		border-radius: 999px;
+		background: var(--btn-regular-bg);
+		color: var(--btn-content);
+		font-size: 0.72rem;
 		font-weight: 700;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.steam-rank.is-top {
+		background: color-mix(in oklab, var(--primary) 16%, var(--card-bg));
+		color: color-mix(in oklab, var(--primary) 70%, var(--btn-content));
+		border: 1px solid color-mix(in oklab, var(--primary) 30%, transparent);
+	}
+
+	.steam-rank.is-first {
+		background: var(--primary);
+		color: #fff;
+		border-color: transparent;
+		box-shadow: 0 6px 14px -10px color-mix(in oklab, var(--primary) 85%, transparent);
 	}
 
 	.steam-top-item strong {
 		font-size: 0.82rem;
-		color: var(--text-color-secondary);
+		color: var(--content-meta);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.steam-game-grid {
@@ -1311,10 +1512,21 @@ const filters = [
 	.steam-game-card {
 		display: block;
 		overflow: hidden;
-		border-radius: 8px;
-		color: var(--text-color);
+		border-radius: 10px;
+		color: inherit;
 		text-decoration: none;
-		transition: transform 0.15s ease, background-color 0.15s ease;
+		transition:
+			transform 0.2s ease,
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.steam-game-card:hover {
+		transform: translateY(-3px);
+		box-shadow:
+			0 18px 30px -24px color-mix(in oklab, var(--primary) 60%, transparent),
+			0 8px 16px -14px rgba(0, 0, 0, 0.5);
 	}
 
 	.steam-cover {
@@ -1333,12 +1545,23 @@ const filters = [
 		height: 100%;
 		object-fit: cover;
 		display: block;
+		transition: transform 0.5s ease;
+	}
+
+	.steam-game-card:hover .steam-cover img {
+		transform: scale(1.05);
 	}
 
 	.steam-cover-overlay {
 		position: absolute;
 		inset: 0;
-		background: linear-gradient(to top, rgba(0, 0, 0, 0.76), rgba(0, 0, 0, 0.12) 68%, transparent);
+		background: linear-gradient(
+			to top,
+			rgba(8, 6, 10, 0.92) 0%,
+			rgba(8, 6, 10, 0.58) 42%,
+			rgba(8, 6, 10, 0.1) 72%,
+			transparent 100%
+		);
 	}
 
 	.steam-card-content {
@@ -1355,6 +1578,7 @@ const filters = [
 		font-size: 0.95rem;
 		font-weight: 700;
 		line-height: 1.25;
+		text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
 		display: -webkit-box;
 		-webkit-line-clamp: 2;
 		-webkit-box-orient: vertical;
@@ -1365,6 +1589,7 @@ const filters = [
 		margin: 0.25rem 0 0;
 		font-size: 0.78rem;
 		color: rgba(255, 255, 255, 0.82);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.steam-card-content span {
@@ -1375,6 +1600,7 @@ const filters = [
 		padding: 0.15rem 0.45rem;
 		font-size: 0.68rem;
 		color: rgba(255, 255, 255, 0.9);
+		font-variant-numeric: tabular-nums;
 		backdrop-filter: blur(8px);
 	}
 
@@ -1383,8 +1609,38 @@ const filters = [
 		justify-content: space-between;
 		align-items: center;
 		gap: 0.5rem;
+		border-top: 1px solid var(--line-divider);
 		padding: 0.55rem 0.65rem;
-		color: var(--text-color-secondary);
+		color: var(--content-meta);
 		font-size: 0.74rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.steam-filter-pill {
+		border: 1px solid var(--line-divider);
+		line-height: 1.35;
+		cursor: pointer;
+		font-variant-numeric: tabular-nums;
+	}
+
+	@media (max-width: 640px) {
+		.steam-game-grid {
+			gap: 0.6rem;
+		}
+
+		.steam-card-content h3 {
+			font-size: 0.86rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.steam-game-card,
+		.steam-game-card:hover,
+		.steam-game-card:hover .steam-cover img,
+		.steam-chart-point:hover,
+		.steam-chart-point:focus-visible {
+			transform: none;
+			transition: none;
+		}
 	}
 </style>
