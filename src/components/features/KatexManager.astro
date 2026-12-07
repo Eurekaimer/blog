@@ -1,4 +1,7 @@
 ---
-// KaTeX CSS - 直接在文章页加载
-import "katex/dist/katex.min.css";
+// Loaded only by posts that actually contain math; the CSS is inlined so it is
+// not part of the shared page stylesheet (which every post would download).
+import katexCss from "katex/dist/katex.min.css?inline";
 ---
+
+<style is:inline set:html={katexCss}></style>

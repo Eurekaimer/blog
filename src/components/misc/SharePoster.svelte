@@ -1,9 +1,8 @@
 <script lang="ts">
-import QRCode from "qrcode";
 import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
 import I18nKey from "../../i18n/i18nKey";
-import { getTranslation, i18n } from "../../i18n/translation";
+import { getTranslation, i18n } from "../../i18n/translation-client";
 
 export let title: string;
 export let author: string;
@@ -121,6 +120,8 @@ async function generatePoster() {
 		const padding = 24 * scale;
 
 		// 1. Prepare resources
+		// qrcode is only needed once a poster is actually generated
+		const { default: QRCode } = await import("qrcode");
 		const qrCodeUrl = await QRCode.toDataURL(url, {
 			margin: 1,
 			width: 100 * scale,

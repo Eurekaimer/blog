@@ -34,6 +34,7 @@ import {
 	type LanguageLinks,
 } from "@/utils/content-languages";
 import { getApiUrlList, processCoverImageSync } from "@/utils/image-utils";
+import { hasMath } from "@/utils/math-utils";
 import { url } from "@/utils/url-utils";
 
 interface Props {
@@ -200,6 +201,9 @@ const jsonLd = {
 };
 
 const relatedPosts = await getRelatedPosts(entry, 5);
+
+// KaTeX's stylesheet and fonts are only worth shipping when the post uses math
+const postUsesMath = hasMath((translation ?? entry).body ?? "");
 ---
 
 <MainGridLayout
@@ -214,8 +218,8 @@ const relatedPosts = await getRelatedPosts(entry, 5);
   headings={headings}
   bannerPostMeta={bannerPostMeta}
 >
-  <!-- KaTeX 按需加载 - 仅在文章页面 -->
-  <KatexManager slot="head" />
+  <!-- KaTeX 按需加载 - 仅包含数学公式的文章 -->
+  {postUsesMath && <KatexManager slot="head" />}
   
   <script
     is:inline
@@ -382,7 +386,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
                       {
                         siteConfig.sharePoster && (
                           <SharePoster
-                            client:load
+                            client:visible
                             title={title}
                             author={profileConfig.name}
                             description={summary}
@@ -472,7 +476,7 @@ const relatedPosts = await getRelatedPosts(entry, 5);
                       {
                         siteConfig.sharePoster && (
                           <SharePoster
-                            client:load
+                            client:visible
                             title={title}
                             author={profileConfig.name}
                             description={summary}
@@ -562,33 +566,46 @@ const relatedPosts = await getRelatedPosts(entry, 5);
   }
 
   <script>
-    import dayjs from "dayjs";
+    function updateOutdatedCard() {
+      const card = document.getElementById('outdated-card');
+      if (!card) return;
 
-    const card = document.getElementById('outdated-card');
-    
-    if (card) {
-      // 讀取伺服器給的日期，並用 dayjs 直接算出差異天數
-      const lastModified = dayjs(card.dataset.date);
-      const daysDiff = dayjs().diff(lastModified, "day");
+      const lastModified = Date.parse(card.dataset.date || '');
       const threshold = Number(card.dataset.threshold);
+      if (Number.isNaN(lastModified) || Number.isNaN(threshold)) return;
 
-      // 如果超過閾值，就顯示卡片與提示文字
-      if (daysDiff >= threshold) {
-        card.classList.remove('hidden');
+      const daysDiff = Math.floor((Date.now() - lastModified) / 86_400_000);
+      if (daysDiff < threshold) return;
 
-        if (daysDiff >= 1) {
-          const textEl = document.getElementById('days-ago-text');
-          if (textEl && textEl.dataset.template) {
-            textEl.textContent = `，${textEl.dataset.template.replace("{days}", daysDiff.toString())}`;
-          }
-          
-          const warningEl = document.getElementById('outdated-warning');
-          if (warningEl) {
-            warningEl.classList.remove('hidden');
-          }
+      card.classList.remove('hidden');
+
+      if (daysDiff >= 1) {
+        const textEl = document.getElementById('days-ago-text');
+        if (textEl?.dataset.template) {
+          textEl.textContent = `，${textEl.dataset.template.replace('{days}', daysDiff.toString())}`;
         }
+
+        const warningEl = document.getElementById('outdated-warning');
+        warningEl?.classList.remove('hidden');
       }
     }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateOutdatedCard);
+    } else {
+      updateOutdatedCard();
+    }
+
+    let outdatedCardSwupHooksBound = false;
+    function bindOutdatedCardSwupHooks() {
+      if (outdatedCardSwupHooksBound || !window.swup?.hooks) return;
+      outdatedCardSwupHooksBound = true;
+      window.swup.hooks.on('content:replace', updateOutdatedCard);
+      window.swup.hooks.on('page:view', updateOutdatedCard);
+    }
+
+    bindOutdatedCardSwupHooks();
+    document.addEventListener('swup:enable', bindOutdatedCardSwupHooks);
   </script>
 
   <div
