@@ -74,6 +74,8 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     hasCover ? "has-cover" : "no-cover",
     pinned ? "pinned" : "",
     "card-base flex flex-col-reverse w-full rounded-(--radius-large) overflow-hidden relative",
+    "transition-[border-color,box-shadow,transform] duration-200 ease-out",
+    "hover:border-(--primary)/35 hover:shadow-md",
     className,
   ]}
   style={style}
@@ -124,7 +126,7 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     <!-- description -->
     <div
       class:list={[
-        "transition text-75 md:pr-4 description grow",
+        "transition text-75 md:pr-6 description grow",
         { "description-clamped": shouldClampDescription },
       ]}
       title={descriptionText}
@@ -135,15 +137,16 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     <!-- tags -->
     {
       showTags && (
-        <div class="text-sm text-black/30 dark:text-white/30 flex flex-wrap gap-2 transition stats pt-3">
+        <div class="text-sm text-black/30 dark:text-white/30 flex flex-wrap gap-1.5 transition stats pt-4">
           {tags &&
             tags.length > 0 &&
             tags.map((tag, _i) => (
               <a
                 href={getTagUrl(tag)}
                 aria-label={`View all posts with the ${tag.trim()} tag`}
-                class="btn-regular h-6 text-xs px-2 py-1 rounded-md
-                         transition-all duration-200 hover:scale-105 active:scale-95"
+                class="btn-regular h-6 text-xs px-2.5 py-1 rounded-full border border-(--line-divider)
+                         transition-all duration-200 hover:scale-105 hover:border-(--primary)/40 hover:text-(--primary)
+                         active:scale-95"
               >
                 #{tag.trim()}
               </a>
@@ -182,7 +185,7 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
           src={processedImage}
           basePath={getFileDirFromPath(entry.filePath || "")}
           alt="Cover Image of the Post"
-          class="w-full h-full transition-transform duration-300 group-hover:scale-110 group-active:scale-115"
+          class="w-full h-full transition-transform duration-500 ease-out group-hover:scale-105 group-active:scale-100"
           preview={true}
           loading={loading}
           apiUrls={apiUrls}
@@ -213,6 +216,14 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
 </div>
 
 <style define:vars={{ coverWidth, descriptionClampLines }}>
+  /* 保留列表/瀑布流的透明度与位移动画，同时让悬停的边框、阴影平滑过渡 */
+  :global(#post-list-container) > .post-card-wrapper {
+    transition-property: opacity, transform, border-color, box-shadow;
+    transition-duration: 0.4s, 0.4s, 0.2s, 0.2s;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1), ease-out, ease-out,
+      ease-out;
+  }
+
   .description-clamped {
     display: -webkit-box;
     -webkit-box-orient: vertical;

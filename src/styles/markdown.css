@@ -1,8 +1,20 @@
 @reference "tailwindcss";
 
 .custom-md {
-  h1 {
-    @apply text-3xl;
+  line-height: 1.85;
+  letter-spacing: 0.003em;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin-top: 1.1em;
+    margin-bottom: 1.1em;
   }
 
   h1,
@@ -11,6 +23,10 @@
   h4,
   h5,
   h6 {
+    scroll-margin-top: 6rem;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+
     .anchor {
       @apply transition! -m-0.5! ml-[0.2ch]! p-0.5! select-none! opacity-0! no-underline!;
 
@@ -24,6 +40,51 @@
         @apply opacity-100!;
       }
     }
+  }
+
+  h1 {
+    @apply text-3xl;
+    margin-top: 1.8em;
+    margin-bottom: 0.9em;
+  }
+
+  h2 {
+    margin-top: 2.2em;
+    margin-bottom: 0.85em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--line-divider);
+  }
+
+  h3 {
+    margin-top: 1.9em;
+    margin-bottom: 0.7em;
+  }
+
+  h4 {
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+  }
+
+  h5,
+  h6 {
+    margin-top: 1.4em;
+    margin-bottom: 0.55em;
+  }
+
+  :is(ul, ol) {
+    margin-top: 1em;
+    margin-bottom: 1em;
+  }
+
+  li {
+    margin-top: 0.35em;
+    margin-bottom: 0.35em;
+    line-height: 1.8;
+  }
+
+  li > p {
+    margin-top: 0.4em;
+    margin-bottom: 0.4em;
   }
 
   a:not(.no-styling) {
@@ -124,11 +185,31 @@
   }
 
   blockquote {
-    @apply not-italic border-transparent relative;
+    @apply not-italic relative;
     font-weight: inherit;
+    margin: 1.5em 0;
+    padding: 0.9rem 1.15rem 0.9rem 1.4rem;
+    border: 1px solid var(--line-divider);
+    border-radius: calc(var(--radius-large) - 0.5rem);
+    background: color-mix(in oklch, var(--btn-regular-bg) 45%, transparent);
 
     &:before {
-      @apply content-[''] absolute -left-1 block transition bg-(--btn-regular-bg) h-full w-1 rounded-full;
+      @apply content-[''] absolute left-[0.45rem] top-3 bottom-3 block w-1 rounded-full;
+      background: var(--primary);
+      opacity: 0.55;
+    }
+
+    > :first-child {
+      margin-top: 0;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    p {
+      margin-top: 0.5em;
+      margin-bottom: 0.5em;
     }
 
     /* Remove the double quotes from default styles */
@@ -184,11 +265,15 @@
     border-spacing: 0;
     border-radius: calc(var(--radius-large) - 0.5rem);
     overflow: hidden;
+    background: var(--card-bg);
   }
 
   .horizontal-scroll-container {
     @apply my-4;
-    border-radius: calc(var(--radius-large) - 0.5rem);
+    border: 1px solid var(--line-divider);
+    border-radius: calc(var(--radius-large) - 0.35rem);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    background: var(--card-bg);
   }
 
   .horizontal-scroll-container > table {
@@ -197,32 +282,46 @@
 
   th,
   td {
-    @apply px-3 py-2 text-left;
+    @apply px-3.5 py-2.5 text-left;
     min-width: 120px;
     border: none;
     word-break: break-word;
+    vertical-align: top;
 
     &:not(:last-child) {
-      border-right: 1px solid var(--line-color);
+      border-right: 1px solid var(--line-divider);
     }
   }
 
   th {
-    @apply bg-(--btn-regular-bg) font-semibold text-(--btn-content) border-b border-(--line-color);
+    @apply font-semibold text-(--btn-content) border-b border-(--line-color);
+    background: color-mix(in oklch, var(--btn-regular-bg) 85%, var(--card-bg));
+    letter-spacing: 0.01em;
+    white-space: nowrap;
   }
 
   td {
     @apply bg-(--card-bg);
+    transition: background-color 0.15s ease;
   }
 
-  tr:nth-child(even) td {
-    @apply bg-(--btn-plain-bg-active);
+  tbody tr:nth-child(even) td {
+    background: color-mix(in oklch, var(--btn-regular-bg) 34%, var(--card-bg));
+  }
+
+  tbody tr:hover td {
+    background: color-mix(in oklch, var(--btn-regular-bg) 58%, var(--card-bg));
   }
 }
 
 body.wallpaper-transparent .custom-md {
   .horizontal-scroll-container {
     background-color: var(--card-bg-transparent);
+    border-color: var(--line-divider);
+  }
+
+  table {
+    background-color: transparent;
   }
 
   th {
@@ -233,8 +332,12 @@ body.wallpaper-transparent .custom-md {
     background-color: color-mix(in oklch, var(--card-bg-transparent) 92%, transparent);
   }
 
-  tr:nth-child(even) td {
-    background-color: color-mix(in oklch, var(--btn-plain-bg-active) 68%, transparent);
+  tbody tr:nth-child(even) td {
+    background-color: color-mix(in oklch, var(--btn-regular-bg) 48%, transparent);
+  }
+
+  tbody tr:hover td {
+    background-color: color-mix(in oklch, var(--btn-regular-bg) 72%, transparent);
   }
 }
 

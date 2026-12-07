@@ -1,6 +1,17 @@
 .expressive-code {
   .frame {
     @apply shadow-none!;
+    --header-border-radius: calc(var(--radius-large) - 0.25rem);
+  }
+
+  /* 与全站 --radius-large / --line-divider 保持一致的描边与圆角 */
+  .custom-md & pre,
+  .custom-md & .frame .header {
+    border-color: var(--line-divider);
+  }
+
+  .custom-md & pre {
+    border-radius: calc(var(--radius-large) - 0.25rem);
   }
 
   .title {
