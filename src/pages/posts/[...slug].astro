@@ -22,12 +22,11 @@ import CoverImage from "@/components/common/CoverImage.astro";
 import LanguageToggle from "@/components/controls/LanguageToggle.astro";
 import PostMetadata from "@/components/layout/PostMeta.astro";
 import RecommendedPost from "@/components/misc/RecommendedPost.astro";
-import SharePoster from "@/components/misc/SharePoster.svelte";
+import ShareCard from "@/components/misc/ShareCard.astro";
 import { coverImageConfig } from "@config/coverImageConfig";
 import { licenseConfig } from "@config/licenseConfig";
 import { profileConfig } from "@config/profileConfig";
 import { siteConfig } from "@config/siteConfig";
-import { sponsorConfig } from "@config/sponsorConfig";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import {
 	getPostTranslations,
@@ -317,7 +316,6 @@ const postUsesMath = hasMath((translation ?? entry).body ?? "");
           updated={entry.data.updated}
           tags={entry.data.tags}
           category={entry.data.category || undefined}
-          id={entry.id}
         />
         {
           !processedImage && (
@@ -349,73 +347,18 @@ const postUsesMath = hasMath((translation ?? entry).body ?? "");
             <Content />
           </Markdown>
 
-          {/* 赞助按钮 & 分享按钮 */}
-          {
-            (siteConfig.sharePoster || (sponsorConfig.showButtonInPost && siteConfig.pages.sponsor)) && (
-              <div class="mb-6 rounded-xl onload-animation">
-                <div class="p-6 bg-(--license-block-bg) rounded-xl">
-                  <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="flex items-center gap-3 flex-1">
-                      <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shrink-0">
-                        <Icon
-                          name={sponsorConfig.showButtonInPost &&
-                          siteConfig.pages.sponsor
-                            ? "material-symbols:favorite"
-                            : "material-symbols:share"}
-                          class="text-2xl"
-                        />
-                      </div>
-                      <div>
-                        <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-1">
-                          {
-                            sponsorConfig.showButtonInPost && siteConfig.pages.sponsor
-                              ? text(I18nKey.sponsorButton)
-                              : text(I18nKey.shareOnSocial)
-                          }
-                        </h3>
-                        <p class="text-sm text-neutral-600 dark:text-neutral-400">
-                          {
-                            sponsorConfig.showButtonInPost && siteConfig.pages.sponsor
-                              ? text(I18nKey.sponsorButtonText)
-                              : text(I18nKey.shareOnSocialDescription)
-                          }
-                        </p>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                      {
-                        siteConfig.sharePoster && (
-                          <SharePoster
-                            client:visible
-                            title={title}
-                            author={profileConfig.name}
-                            description={summary}
-                            lang={translatedLang}
-                            pubDate={formatDateToYYYYMMDD(entry.data.published)}
-                            coverImage={withBase(posterCoverUrl)}
-                            url={Astro.url.href}
-                            siteTitle={siteConfig.title}
-                            avatar={withBase(posterAvatarUrl)}
-                          />
-                        )
-                      }
-                      {
-                        sponsorConfig.showButtonInPost && siteConfig.pages.sponsor && (
-                          <a
-                            href={url("/sponsor/")}
-                            class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-white dark:text-black/70 rounded-lg font-medium hover:bg-(--primary)/80 hover:scale-105 active:scale-95 transition-all whitespace-nowrap"
-                          >
-                            <span>{text(I18nKey.sponsor)}</span>
-                            <Icon name="fa7-solid:arrow-right" class="text-sm" />
-                          </a>
-                        )
-                      }
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )
-          }
+          {/* 分享卡片 */}
+          <ShareCard
+            title={title}
+            author={profileConfig.name}
+            description={summary}
+            lang={translatedLang}
+            pubDate={formatDateToYYYYMMDD(entry.data.published)}
+            coverImage={withBase(posterCoverUrl)}
+            url={Astro.url.href}
+            siteTitle={siteConfig.title}
+            avatar={withBase(posterAvatarUrl)}
+          />
 
           {
             licenseConfig.enable && (
@@ -439,73 +382,18 @@ const postUsesMath = hasMath((translation ?? entry).body ?? "");
             <Content />
           </Markdown>
 
-          {/* 赞助按钮 & 分享按钮 */}
-          {
-            (siteConfig.sharePoster || (sponsorConfig.showButtonInPost && siteConfig.pages.sponsor)) && (
-              <div class="mb-6 rounded-xl onload-animation">
-                <div class="p-6 bg-(--license-block-bg) rounded-xl">
-                  <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div class="flex items-center gap-3 flex-1">
-                      <div class="h-12 w-12 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70 shrink-0">
-                        <Icon
-                          name={sponsorConfig.showButtonInPost &&
-                          siteConfig.pages.sponsor
-                            ? "material-symbols:favorite"
-                            : "material-symbols:share"}
-                          class="text-2xl"
-                        />
-                      </div>
-                      <div>
-                        <h3 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-1">
-                          {
-                            sponsorConfig.showButtonInPost && siteConfig.pages.sponsor
-                              ? text(I18nKey.sponsorButton)
-                              : text(I18nKey.shareOnSocial)
-                          }
-                        </h3>
-                        <p class="text-sm text-neutral-600 dark:text-neutral-400">
-                          {
-                            sponsorConfig.showButtonInPost && siteConfig.pages.sponsor
-                              ? text(I18nKey.sponsorButtonText)
-                              : text(I18nKey.shareOnSocialDescription)
-                          }
-                        </p>
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-3">
-                      {
-                        siteConfig.sharePoster && (
-                          <SharePoster
-                            client:visible
-                            title={title}
-                            author={profileConfig.name}
-                            description={summary}
-                            lang={translatedLang}
-                            pubDate={formatDateToYYYYMMDD(entry.data.published)}
-                            coverImage={withBase(posterCoverUrl)}
-                            url={Astro.url.href}
-                            siteTitle={siteConfig.title}
-                            avatar={withBase(posterAvatarUrl)}
-                          />
-                        )
-                      }
-                      {
-                        sponsorConfig.showButtonInPost && siteConfig.pages.sponsor && (
-                          <a
-                            href={url("/sponsor/")}
-                            class="inline-flex items-center gap-2 px-6 py-3 bg-(--primary) text-white dark:text-black/70 rounded-lg font-medium hover:bg-(--primary)/80 hover:scale-105 active:scale-95 transition-all whitespace-nowrap"
-                          >
-                            <span>{text(I18nKey.sponsor)}</span>
-                            <Icon name="fa7-solid:arrow-right" class="text-sm" />
-                          </a>
-                        )
-                      }
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )
-          }
+          {/* 分享卡片 */}
+          <ShareCard
+            title={title}
+            author={profileConfig.name}
+            description={summary}
+            lang={translatedLang}
+            pubDate={formatDateToYYYYMMDD(entry.data.published)}
+            coverImage={withBase(posterCoverUrl)}
+            url={Astro.url.href}
+            siteTitle={siteConfig.title}
+            avatar={withBase(posterAvatarUrl)}
+          />
 
           {
             licenseConfig.enable && (

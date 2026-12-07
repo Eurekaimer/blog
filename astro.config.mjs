@@ -167,15 +167,6 @@ export default defineConfig({
 					.replace(new RegExp(`^${SITE_BASE}(?=/|$)`), "")
 					.replace(/\/+$/, "") || "/";
 
-				if (pathname === "/friends" && !siteConfig.pages.friends) {
-					return false;
-				}
-				if (pathname === "/sponsor" && !siteConfig.pages.sponsor) {
-					return false;
-				}
-				if (pathname === "/guestbook" && !siteConfig.pages.guestbook) {
-					return false;
-				}
 				if (pathname === "/bangumi" && !siteConfig.pages.bangumi) {
 					return false;
 				}

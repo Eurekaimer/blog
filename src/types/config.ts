@@ -14,7 +14,7 @@ export type SiteConfig = {
 	description?: string; // 网站描述，用于生成 <meta name="description">
 	keywords?: string[]; // 站点关键词，用于生成 <meta name="keywords">
 
-	lang: "en" | "zh_CN" | "zh_TW" | "ja" | "ru";
+	lang: "en" | "zh_CN";
 
 	themeColor: {
 		hue: number;
@@ -88,9 +88,6 @@ export type SiteConfig = {
 	// 页面开关配置
 	pages: {
 		about?: boolean;
-		friends: boolean; // 友链页面开关
-		sponsor: boolean; // 赞助页面开关
-		guestbook: boolean; // 留言板页面开关
 		moments: boolean; // Moments page switch
 		bangumi: boolean;
 		steam: boolean; // Steam 统计页面开关
@@ -121,23 +118,6 @@ export type SiteConfig = {
 		postsPerPage: number; // 每页显示的文章数量
 	};
 
-	// 统计分析
-	analytics?: {
-		googleAnalyticsId?: string; // Google Analytics ID
-		microsoftClarityId?: string; // Microsoft Clarity ID
-		umamiAnalytics?: {
-			websiteId?: string; // Umami Website ID
-			scriptUrl?: string; // Umami JS地址，支持使用自建
-		};
-		la51Analytics?: {
-			Id?: string; // 51la 统计 ID
-			sdkUrl?: string; // 自定义 SDK 地址，防止 DNS 污染，默认为 "//sdk.51.la/js-sdk-pro.min.js"
-			ck?: string; // 多个统计 ID 的数据分离标识，默认与 id 相同
-			autoTrack?: boolean; // 开启事件分析功能，默认 true
-			hashMode?: boolean; // 单页面应用统计（Vue/React 等），默认 false
-			screenRecord?: boolean; // 开启网站录屏功能，默认 true
-		};
-	};
 
 	// 图片优化配置
 	imageOptimization?: {
@@ -174,9 +154,6 @@ export enum LinkPreset {
 	Archive = 1,
 	Moments = 9,
 	About = 2,
-	Friends = 3,
-	Sponsor = 4,
-	Guestbook = 5,
 	Bangumi = 6,
 	Gallery = 7,
 	Steam = 8,
@@ -357,7 +334,6 @@ export type WidgetComponentType =
 	| "categories"
 	| "tags"
 	| "sidebarToc"
-	| "advertisement"
 	| "stats"
 	| "calendar"
 	| "music";
@@ -366,7 +342,6 @@ export type WidgetComponentConfig = {
 	type: WidgetComponentType; // 组件类型
 	enable: boolean; // 是否启用该组件
 	position: "top" | "sticky"; // 组件位置：top=固定在顶部，sticky=粘性定位（可滚动）
-	configId?: string; // 配置ID，用于广告组件指定使用哪个配置
 	showOnPostPage?: boolean; // 是否在文章详情页显示
 	showOnNonPostPage?: boolean; // 是否在非文章详情页显示
 	responsive?: {
@@ -379,7 +354,6 @@ export type WidgetComponentConfig = {
 export type MobileBottomComponentConfig = {
 	type: WidgetComponentType; // 组件类型
 	enable: boolean; // 是否启用该组件
-	configId?: string; // 配置ID，用于广告组件指定使用哪个配置
 	showOnPostPage?: boolean; // 是否在文章详情页显示
 	showOnNonPostPage?: boolean; // 是否在非文章详情页显示
 	responsive?: {
@@ -397,94 +371,6 @@ export type SidebarLayoutConfig = {
 	leftComponents: WidgetComponentConfig[]; // 左侧边栏组件配置列表
 	rightComponents: WidgetComponentConfig[]; // 右侧边栏组件配置列表
 	mobileBottomComponents: MobileBottomComponentConfig[]; // 移动端底部组件配置列表（<768px显示）
-};
-
-export type SakuraConfig = {
-	enable: boolean; // 是否启用樱花特效
-	sakuraNum: number; // 樱花数量，默认21
-	limitTimes: number; // 樱花越界限制次数，-1为无限循环
-	size: {
-		min: number; // 樱花最小尺寸倍数
-		max: number; // 樱花最大尺寸倍数
-	};
-	opacity: {
-		min: number; // 樱花最小不透明度
-		max: number; // 樱花最大不透明度
-	};
-	speed: {
-		horizontal: {
-			min: number; // 水平移动速度最小值
-			max: number; // 水平移动速度最大值
-		};
-		vertical: {
-			min: number; // 垂直移动速度最小值
-			max: number; // 垂直移动速度最大值
-		};
-		rotation: number; // 旋转速度
-		fadeSpeed: number; // 消失速度，不应大于最小不透明度
-	};
-	zIndex: number; // 层级，确保樱花在合适的层级显示
-};
-
-// Spine 看板娘配置
-export type SpineModelConfig = {
-	enable: boolean; // 是否启用 Spine 看板娘
-	model: {
-		path: string; // 模型文件路径 (.json)
-		scale?: number; // 模型缩放比例，默认1.0
-		x?: number; // X轴偏移，默认0
-		y?: number; // Y轴偏移，默认0
-	};
-	position: {
-		corner: "bottom-left" | "bottom-right" | "top-left" | "top-right"; // 显示位置
-		offsetX?: number; // 水平偏移量，默认20px
-		offsetY?: number; // 垂直偏移量，默认20px
-	};
-	size: {
-		width?: number; // 容器宽度，默认280px
-		height?: number; // 容器高度，默认400px
-	};
-	interactive?: {
-		enabled?: boolean; // 是否启用交互功能，默认true
-		clickAnimations?: string[]; // 点击时随机播放的动画列表
-		clickMessages?: string[]; // 点击时随机显示的文字消息
-		messageDisplayTime?: number; // 文字显示时间（毫秒），默认3000
-		idleAnimations?: string[]; // 待机动画列表
-		idleInterval?: number; // 待机动画切换间隔（毫秒），默认10000
-	};
-	responsive?: {
-		hideOnMobile?: boolean; // 是否在移动端隐藏，默认false
-		mobileBreakpoint?: number; // 移动端断点，默认768px
-	};
-	zIndex?: number; // 层级，默认1000
-	opacity?: number; // 透明度，0-1，默认1.0
-};
-
-// Live2D 看板娘配置
-export type Live2DModelConfig = {
-	enable: boolean; // 是否启用 Live2D 看板娘
-	model: {
-		path: string; // 模型文件夹路径或model3.json文件路径
-	};
-	position?: {
-		corner?: "bottom-left" | "bottom-right" | "top-left" | "top-right"; // 显示位置，默认bottom-right
-		offsetX?: number; // 水平偏移量，默认20px
-		offsetY?: number; // 垂直偏移量，默认20px
-	};
-	size?: {
-		width?: number; // 容器宽度，默认280px
-		height?: number; // 容器高度，默认250px
-	};
-	interactive?: {
-		enabled?: boolean; // 是否启用交互功能，默认true
-		// motions 和 expressions 将从模型 JSON 文件中自动读取
-		clickMessages?: string[]; // 点击时随机显示的文字消息
-		messageDisplayTime?: number; // 文字显示时间（毫秒），默认3000
-	};
-	responsive?: {
-		hideOnMobile?: boolean; // 是否在移动端隐藏，默认false
-		mobileBreakpoint?: number; // 移动端断点，默认768px
-	};
 };
 
 export type BackgroundWallpaperConfig = {
@@ -590,52 +476,6 @@ export type BackgroundWallpaperConfig = {
 	};
 };
 
-// 广告栏配置
-export type AdConfig = {
-	title?: string; // 广告栏标题
-	content?: string; // 广告栏文本内容
-	image?: {
-		src: string; // 图片地址
-		alt?: string; // 图片描述
-		link?: string; // 图片点击链接
-		external?: boolean; // 是否外部链接
-	};
-	link?: {
-		text: string; // 链接文本
-		url: string; // 链接地址
-		external?: boolean; // 是否外部链接
-	};
-	padding?: {
-		top?: string; // 上边距，如 "0", "1rem", "16px"
-		right?: string; // 右边距
-		bottom?: string; // 下边距
-		left?: string; // 左边距
-		all?: string; // 统一边距，会覆盖单独设置
-	};
-	closable?: boolean; // 是否可关闭
-	displayCount?: number; // 显示次数限制，-1为无限制
-	expireDate?: string; // 过期时间 (ISO 8601 格式)
-};
-
-// 友链配置
-export type FriendLink = {
-	title: string; // 友链标题
-	imgurl: string; // 头像图片URL
-	desc: string; // 友链描述
-	siteurl: string; // 友链地址
-	tags?: string[]; // 标签数组
-	weight: number; // 权重，数字越大排序越靠前
-	enabled: boolean; // 是否启用
-};
-
-export type FriendsPageConfig = {
-	title?: string; // 页面标题，留空则使用 i18n 中的翻译
-	description?: string; // 页面描述，留空则使用 i18n 中的翻译
-	showCustomContent?: boolean; // 是否显示自定义内容（friends.mdx）
-	showComment?: boolean; // 是否显示评论区，默认 true
-	randomizeSort?: boolean; // 是否打乱排序，如果为 true，将忽略 weight，随机排序
-};
-
 // 音乐播放器配置
 export type MusicPlayerConfig = {
 	// 使用方式：'meting' 或 'local'
@@ -684,35 +524,6 @@ export type MusicPlayerConfig = {
 			lrc?: string; // 歌词内容，支持 LRC 格式
 		}>;
 	};
-};
-
-// 赞助方式类型
-export type SponsorMethod = {
-	name: string; // 赞助方式名称，如 "支付宝"、"微信"、"PayPal"
-	icon?: string; // 图标名称（Iconify 格式），如 "fa7-brands:alipay"
-	qrCode?: string; // 收款码图片路径（相对于 public 目录），可选
-	link?: string; // 赞助链接 URL，可选。如果提供，会显示跳转按钮
-	description?: string; // 描述文本
-	enabled: boolean; // 是否启用
-};
-
-// 赞助者列表项
-export type SponsorItem = {
-	name: string; // 赞助者名称，如果想显示匿名，可以直接设置为"匿名"或使用 i18n
-	amount?: string; // 赞助金额（可选）
-	date?: string; // 赞助日期（可选，ISO 格式）
-};
-
-// 赞助配置
-export type SponsorConfig = {
-	title?: string; // 页面标题，默认使用 i18n
-	description?: string; // 页面描述文本
-	usage?: string; // 赞助用途说明
-	methods: SponsorMethod[]; // 赞助方式列表
-	sponsors?: SponsorItem[]; // 赞助者列表（可选）
-	showSponsorsList?: boolean; // 是否显示赞助者列表，默认 true
-	showComment?: boolean; // 是否显示评论区，默认 false
-	showButtonInPost?: boolean; // 是否在文章详情页底部显示赞助按钮，默认 true
 };
 
 // 响应式图像布局类型
