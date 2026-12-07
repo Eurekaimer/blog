@@ -26,6 +26,27 @@ let posterImage: string | null = null;
 let generating = false;
 let themeColor = "#558e88"; // Default blue
 
+// Poster canvas uses the site's own font stack so CJK and Latin render
+// consistently with the page instead of falling back to an unbundled face.
+const POSTER_FONT_STACK =
+	"'Kalam', 'LXGW WenKai Screen', system-ui, sans-serif";
+
+async function waitForPosterFonts(timeoutMs = 1500) {
+	if (!document.fonts) return;
+	const loads = [
+		document.fonts.load("400 16px 'Kalam'"),
+		document.fonts.load("700 16px 'Kalam'"),
+		document.fonts.load("400 16px 'LXGW WenKai Screen'"),
+		document.fonts.load("700 16px 'LXGW WenKai Screen'"),
+	];
+	await Promise.race([
+		Promise.all(loads).then(() => document.fonts.ready),
+		new Promise<void>((resolve) => {
+			setTimeout(resolve, timeoutMs);
+		}),
+	]);
+}
+
 onMount(() => {
 	// Get theme color from CSS variable
 	const temp = document.createElement("div");
@@ -122,6 +143,7 @@ async function generatePoster() {
 		// 1. Prepare resources
 		// qrcode is only needed once a poster is actually generated
 		const { default: QRCode } = await import("qrcode");
+		await waitForPosterFonts();
 		const qrCodeUrl = await QRCode.toDataURL(url, {
 			margin: 1,
 			width: 100 * scale,
@@ -154,7 +176,7 @@ async function generatePoster() {
 		// Meta (Date on Cover) - No extra height needed
 
 		// Title
-		ctx.font = `700 ${24 * scale}px 'Roboto', sans-serif`;
+		ctx.font = `700 ${24 * scale}px ${POSTER_FONT_STACK}`;
 		const titleLines = getLines(ctx, title, contentWidth);
 		const titleLineHeight = 30 * scale;
 		const titleHeight = titleLines.length * titleLineHeight;
@@ -164,7 +186,7 @@ async function generatePoster() {
 		// Description
 		let descHeight = 0;
 		if (description) {
-			ctx.font = `${14 * scale}px 'Roboto', sans-serif`;
+			ctx.font = `${14 * scale}px ${POSTER_FONT_STACK}`;
 			const descLines = getLines(ctx, description, contentWidth - 16 * scale); // minus border width and gap
 			// Limit to 6 lines
 			const maxDescLines = 6;
@@ -282,7 +304,7 @@ async function generatePoster() {
 			ctx.fillStyle = "#ffffff";
 			ctx.textAlign = "center";
 			ctx.textBaseline = "middle";
-			ctx.font = `700 ${30 * scale}px 'Roboto', sans-serif`;
+			ctx.font = `700 ${30 * scale}px ${POSTER_FONT_STACK}`;
 			ctx.fillText(dateObj.day, dateBoxX + dateBoxW / 2, dateBoxY + 24 * scale);
 
 			// Line
@@ -294,7 +316,7 @@ async function generatePoster() {
 			ctx.stroke();
 
 			// Year Month
-			ctx.font = `${10 * scale}px 'Roboto', sans-serif`;
+			ctx.font = `${10 * scale}px ${POSTER_FONT_STACK}`;
 			ctx.fillText(
 				`${dateObj.year} ${dateObj.month}`,
 				dateBoxX + dateBoxW / 2,
@@ -308,7 +330,7 @@ async function generatePoster() {
 		// Draw Title
 		ctx.textBaseline = "top";
 		ctx.textAlign = "left";
-		ctx.font = `700 ${24 * scale}px 'Roboto', sans-serif`;
+		ctx.font = `700 ${24 * scale}px ${POSTER_FONT_STACK}`;
 		ctx.fillStyle = "#111827";
 		titleLines.forEach((line) => {
 			ctx.fillText(line, padding, drawY);
@@ -332,7 +354,7 @@ async function generatePoster() {
 			);
 			ctx.fill();
 
-			ctx.font = `${14 * scale}px 'Roboto', sans-serif`;
+			ctx.font = `${14 * scale}px ${POSTER_FONT_STACK}`;
 			ctx.fillStyle = "#4b5563";
 			const descLines = getLines(ctx, description, contentWidth - 16 * scale);
 			const maxDescLines = 6;
@@ -398,11 +420,11 @@ async function generatePoster() {
 		const textCenterY = footerY + 32 * scale;
 
 		ctx.fillStyle = "#9ca3af";
-		ctx.font = `${12 * scale}px 'Roboto', sans-serif`;
+		ctx.font = `${12 * scale}px ${POSTER_FONT_STACK}`;
 		ctx.fillText(text(I18nKey.author), authorTextX, textCenterY - 20 * scale);
 
 		ctx.fillStyle = "#1f2937";
-		ctx.font = `700 ${20 * scale}px 'Roboto', sans-serif`;
+		ctx.font = `700 ${20 * scale}px ${POSTER_FONT_STACK}`;
 		ctx.fillText(author, authorTextX, textCenterY + 4 * scale);
 
 		// Right: QR Code
@@ -437,11 +459,11 @@ async function generatePoster() {
 		ctx.textAlign = "right";
 
 		ctx.fillStyle = "#9ca3af";
-		ctx.font = `${12 * scale}px 'Roboto', sans-serif`;
+		ctx.font = `${12 * scale}px ${POSTER_FONT_STACK}`;
 		ctx.fillText(text(I18nKey.scanToRead), siteInfoX, textCenterY - 20 * scale);
 
 		ctx.fillStyle = "#1f2937";
-		ctx.font = `700 ${20 * scale}px 'Roboto', sans-serif`;
+		ctx.font = `700 ${20 * scale}px ${POSTER_FONT_STACK}`;
 		ctx.fillText(siteTitle, siteInfoX, textCenterY + 4 * scale);
 
 		// Finalize
@@ -503,23 +525,23 @@ function portal(node: HTMLElement) {
 {#if showModal}
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div use:portal class="fixed inset-0 z-9999 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 transition-opacity" on:click={closeModal}>
-    <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-[440px] w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl transform transition-all" on:click={(e) => e.stopPropagation()}>
+  <div use:portal class="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 dark:bg-black/70 backdrop-blur-sm p-4 transition-opacity" on:click={closeModal}>
+    <div class="bg-white dark:bg-(--card-bg) rounded-(--radius-large) border border-(--line-divider) max-w-[440px] w-full max-h-[90vh] overflow-y-auto flex flex-col shadow-2xl ring-1 ring-black/5 dark:ring-white/10 transform transition-all" on:click={(e) => e.stopPropagation()}>
       
-      <div class="p-6 flex justify-center bg-gray-50 dark:bg-gray-900 min-h-[200px] items-center">
+      <div class="p-6 flex justify-center bg-[var(--btn-regular-bg)]/35 dark:bg-black/20 min-h-[200px] items-center">
         {#if posterImage}
-          <img src={posterImage} alt="Poster" class="max-w-full h-auto shadow-lg rounded-lg" />
+          <img src={posterImage} alt="Poster" class="max-w-full h-auto shadow-lg rounded-lg ring-1 ring-black/5 dark:ring-white/10" />
         {:else}
            <div class="flex flex-col items-center gap-3">
-             <div class="w-8 h-8 border-2 border-gray-200 rounded-full animate-spin" style="border-top-color: {themeColor}"></div>
-             <span class="text-sm text-gray-500">{text(I18nKey.generatingPoster)}</span>
+             <div class="w-8 h-8 border-2 border-(--btn-regular-bg) rounded-full animate-spin" style="border-top-color: {themeColor}"></div>
+             <span class="text-sm text-neutral-500 dark:text-neutral-400">{text(I18nKey.generatingPoster)}</span>
            </div>
         {/if}
       </div>
       
-      <div class="p-4 border-t border-gray-100 dark:border-gray-700 grid grid-cols-2 gap-3">
+      <div class="p-4 border-t border-(--line-divider) grid grid-cols-2 gap-3">
         <button 
-          class="py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-600 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+          class="py-3 bg-(--btn-regular-bg) text-(--btn-content) dark:text-white/75 border border-(--line-divider) rounded-xl font-medium hover:bg-(--btn-regular-bg-hover) active:scale-[0.98] transition-all flex items-center justify-center gap-2"
           on:click={copyLink}
         >
           {#if copied}
@@ -531,7 +553,7 @@ function portal(node: HTMLElement) {
           {/if}
         </button>
         <button 
-          class="py-3 text-white rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-90"
+          class="py-3 text-white rounded-xl font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-md ring-1 ring-inset ring-black/10 disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-90"
           style="background-color: {themeColor};"
           on:click={downloadPoster}
           disabled={!posterImage}

@@ -99,26 +99,26 @@ const stats = [
 ---
 
 <WidgetLayout name={i18n(I18nKey.siteStats)} id="site-stats" class={className} style={style}>
-  <div class="flex flex-col gap-2" data-site-stats data-start-date={siteStartDate} data-last-activity={lastActivityDate ?? ""} data-today-text={todayText}>
+  <div class="flex flex-col divide-y divide-(--line-divider)" data-site-stats data-start-date={siteStartDate} data-last-activity={lastActivityDate ?? ""} data-today-text={todayText}>
     {stats.map((stat) => (
-      <div class="flex items-center justify-between px-3 py-1.5">
-        <div class="flex items-center gap-2.5">
-          <div class="text-(--primary) text-xl">
+      <div class="flex items-center justify-between gap-3 py-2 first:pt-0.5 last:pb-0.5">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-base bg-(--btn-regular-bg) text-(--primary) ring-1 ring-inset ring-black/[0.03] dark:ring-white/[0.04]">
             <Icon name={stat.icon} />
           </div>
-          <span class="text-neutral-700 dark:text-neutral-300 font-medium text-sm">
+          <span class="text-neutral-600 dark:text-neutral-400 font-medium text-sm truncate">
             {stat.label}
           </span>
         </div>
-        <div class="flex items-center">
+        <div class="flex items-baseline gap-1 shrink-0 tabular-nums">
           <span 
-            class="text-base font-bold text-neutral-900 dark:text-neutral-100"
+            class="text-[0.9375rem] font-bold text-neutral-900 dark:text-neutral-100 tabular-nums"
             data-stat-id={stat.id}
           >
             {stat.formatted ? formatNumber(stat.value) : stat.value}
           </span>
           {stat.suffix && (
-            <span class="text-sm text-neutral-500 dark:text-neutral-400 ml-1">
+            <span class="text-xs text-neutral-400 dark:text-neutral-500">
               {stat.suffix}
             </span>
           )}

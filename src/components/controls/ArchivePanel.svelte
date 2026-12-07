@@ -4,7 +4,7 @@ import { onMount } from "svelte";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation-client";
 import { formatDateToYYYYMMDD } from "@/utils/date-utils";
-import { getPostUrlBySlug } from "@/utils/url-utils";
+import { getPostUrlBySlug, url } from "@/utils/url-utils";
 
 export let tags: string[] = [];
 export let categories: string[] = [];
@@ -147,7 +147,7 @@ onMount(async () => {
 <div class="card-base px-8 py-6">
 	{#if primaryFilter}
 		<div class="mb-5">
-			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-(--line-divider) bg-[var(--btn-regular-bg)]/30 px-4 py-2.5">
 				<div class="min-w-0 text-sm text-75">
 					<span class="text-50">{i18n(primaryFilter.labelKey)}</span>
 					<span class="mx-2 text-30">/</span>
@@ -156,10 +156,19 @@ onMount(async () => {
 						<span class="ml-2 text-50">· {formatFilterSummary(secondaryFilters)}</span>
 					{/if}
 				</div>
-				<div class="shrink-0 text-xs text-50">
-					{filteredPostCount} {i18n(filteredPostCount === 1 ? I18nKey.postCount : I18nKey.postsCount)}
-					<span class="mx-1.5 text-30">·</span>
-					{groups.length} {i18n(I18nKey.year)}
+				<div class="flex shrink-0 items-center gap-3">
+					<div class="text-xs text-50 tabular-nums">
+						{filteredPostCount} {i18n(filteredPostCount === 1 ? I18nKey.postCount : I18nKey.postsCount)}
+						<span class="mx-1.5 text-30">·</span>
+						{groups.length} {i18n(I18nKey.year)}
+					</div>
+					<a
+						href={url("/archive/")}
+						class="inline-flex items-center gap-1 rounded-md border border-(--line-divider) bg-(--card-bg) px-2 py-1 text-xs font-medium text-50 transition-colors hover:border-(--primary) hover:text-(--primary)"
+					>
+						<span aria-hidden="true">←</span>
+						{i18n(I18nKey.all)}
+					</a>
 				</div>
 			</div>
 		</div>
@@ -167,17 +176,18 @@ onMount(async () => {
 
 	{#each groups as group}
 		<div>
-			<div class="flex flex-row w-full items-center h-15">
-				<div class="w-[15%] md:w-[10%] transition text-2xl font-bold text-right text-75">
-					{group.year}
+			<div class="flex flex-row w-full items-center h-14">
+				<div class="w-[15%] md:w-[10%] flex justify-end pr-1">
+					<span class="transition whitespace-nowrap text-sm md:text-base font-bold tabular-nums text-75 rounded-lg border border-(--line-divider) bg-[var(--btn-regular-bg)]/40 px-1.5 py-0.5">
+						{group.year}
+					</span>
 				</div>
 				<div class="w-[15%] md:w-[10%]">
 					<div
-							class="h-3 w-3 bg-none rounded-full outline outline-(--primary) mx-auto
-                  -outline-offset-2 z-50 outline-3"
+							class="h-2.5 w-2.5 bg-(--primary) rounded-full ring-4 ring-(--card-bg) mx-auto z-50"
 					></div>
 				</div>
-				<div class="w-[70%] md:w-[80%] transition text-left text-50">
+				<div class="w-[70%] md:w-[80%] transition text-left text-xs text-50 tabular-nums">
 					{group.posts.length} {i18n(group.posts.length === 1 ? I18nKey.postCount : I18nKey.postsCount)}
 				</div>
 			</div>
@@ -189,11 +199,11 @@ onMount(async () => {
 						href={getPostUrlBySlug(post.id)}
 						aria-label={post.data.title}
 						aria-describedby={updated ? updatedId : undefined}
-						class="group btn-plain block! min-h-14 w-full rounded-lg hover:text-[initial]"
+						class="group btn-plain block! min-h-14 w-full rounded-xl hover:text-[initial]"
 				>
 					<div class="flex flex-row justify-start items-stretch min-h-14">
 						<!-- date -->
-						<div class="w-[15%] md:w-[10%] self-center transition text-sm text-right text-50">
+						<div class="w-[15%] md:w-[10%] self-center transition text-[13px] tabular-nums text-right text-50">
 							<time datetime={post.data.published.toISOString()}>{formatDate(post.data.published)}</time>
 						</div>
 
@@ -217,7 +227,7 @@ onMount(async () => {
 						>
 							<div class="whitespace-nowrap text-ellipsis overflow-hidden">{post.data.title}</div>
 							{#if updated}
-								<div id={updatedId} class="text-xs font-normal text-50">
+								<div id={updatedId} class="mt-0.5 text-[11px] font-normal tabular-nums text-50">
 									{i18n(I18nKey.updatedAt)} <time datetime={updated.toISOString()}>{formatDateToYYYYMMDD(updated)}</time>
 								</div>
 							{/if}
@@ -225,7 +235,7 @@ onMount(async () => {
 
 						<!-- tag list -->
 						<div
-								class="hidden md:block md:w-[15%] self-center text-left text-sm transition
+								class="hidden md:block md:w-[15%] self-center text-left text-[13px] transition
                      whitespace-nowrap text-ellipsis overflow-hidden text-30"
 						>
 							{formatTag(post.data.tags)}
