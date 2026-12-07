@@ -64,6 +64,67 @@ const categoryMap = {
 };
 
 // 获取Bangumi数据的函数 - 支持分页获取所有数据
+const bangumiRequestTimeoutMs = 15000;
+const bangumiMaxAttempts = 3;
+const bangumiRetryBaseDelayMs = 500;
+const bangumiUserAgent = "Eurekaimer/blog (https://github.com/Eurekaimer/blog)";
+
+class BangumiHttpError extends Error {
+	status: number;
+
+	constructor(url: string, status: number) {
+		super(`Bangumi API request failed with HTTP ${status}: ${url}`);
+		this.name = "BangumiHttpError";
+		this.status = status;
+	}
+}
+
+function isTransientBangumiError(error: unknown) {
+	if (error instanceof BangumiHttpError) {
+		return error.status === 429 || error.status >= 500;
+	}
+	if (
+		error instanceof Error &&
+		(error.name === "TimeoutError" || error.name === "AbortError")
+	) {
+		return true;
+	}
+	// fetch() rejects with TypeError for DNS, connection reset, and similar failures.
+	return error instanceof TypeError;
+}
+
+async function fetchBangumiPage(url: string) {
+	let lastError: unknown;
+
+	for (let attempt = 1; attempt <= bangumiMaxAttempts; attempt += 1) {
+		try {
+			const response = await fetch(url, {
+				headers: {
+					"User-Agent": bangumiUserAgent,
+					Accept: "application/json",
+				},
+				signal: AbortSignal.timeout(bangumiRequestTimeoutMs),
+			});
+
+			if (!response.ok) {
+				throw new BangumiHttpError(url, response.status);
+			}
+
+			return (await response.json()) as UserSubjectCollectionResponse;
+		} catch (error) {
+			lastError = error;
+			if (!isTransientBangumiError(error) || attempt === bangumiMaxAttempts) {
+				break;
+			}
+			await new Promise((resolve) =>
+				setTimeout(resolve, bangumiRetryBaseDelayMs * 2 ** (attempt - 1)),
+			);
+		}
+	}
+
+	throw lastError;
+}
+
 async function fetchBangumiData(username: string, subjectType: number) {
 	try {
 		const { limit, delay, maxTotal } = bangumiConfig.pagination;
@@ -96,22 +157,7 @@ async function fetchBangumiData(username: string, subjectType: number) {
 
 			console.log(`[Bangumi] 正在获取数据: ${url} (已获取: ${allData.length})`);
 
-			const response = await fetch(url, {
-				headers: {
-					"User-Agent": "YuuOuRou Blog",
-					Accept: "application/json",
-				},
-			});
-
-			if (!response.ok) {
-				console.warn(
-					`[Bangumi] 无法获取数据 (状态码: ${response.status}):`,
-					url,
-				);
-				break;
-			}
-
-			const data = (await response.json()) as UserSubjectCollectionResponse;
+			const data = await fetchBangumiPage(url);
 			const currentBatch = data.data || [];
 
 			if (currentBatch.length > 0) {
