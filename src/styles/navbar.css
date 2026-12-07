@@ -93,10 +93,13 @@ body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"]:not(.scro
     /* "semifull" (scrolled) */
     #wallpaper-wrapper~* #navbar[data-transparent-mode="semifull"].scrolled>div,
     body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"].scrolled>div {
-        backdrop-filter: blur(var(--navbar-glass-blur, 20px)) !important;
-        background: rgba(255, 255, 255, var(--opacity-55)) !important;
+        backdrop-filter: blur(var(--navbar-glass-blur, 20px)) saturate(140%) !important;
+        background: rgba(255, 255, 255, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.45) !important;
         border-radius: 0 0 0.75rem 0.75rem !important;
-        box-shadow: var(--shadow-navbar) !important;
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.04),
+            0 10px 30px -14px rgba(0, 0, 0, 0.18) !important;
     }
 }
 
@@ -138,10 +141,13 @@ body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"]:not(.scro
     /* "semifull" (scrolled) */
     #wallpaper-wrapper~* #navbar[data-transparent-mode="semifull"][data-is-home="true"].scrolled>div,
     body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"][data-is-home="true"].scrolled>div {
-        backdrop-filter: blur(var(--navbar-glass-blur, 20px)) !important;
-        background: rgba(255, 255, 255, var(--opacity-55)) !important;
+        backdrop-filter: blur(var(--navbar-glass-blur, 20px)) saturate(140%) !important;
+        background: rgba(255, 255, 255, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.45) !important;
         border-radius: 0 0 0.75rem 0.75rem !important;
-        box-shadow: var(--shadow-navbar) !important;
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.04),
+            0 10px 30px -14px rgba(0, 0, 0, 0.18) !important;
     }
 }
 
@@ -176,8 +182,12 @@ body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"]:not(.scro
     /* "semifull" (scrolled) */
     :root.dark #wallpaper-wrapper~* #navbar[data-transparent-mode="semifull"].scrolled>div,
     :root.dark body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"].scrolled>div {
-        background: rgba(0, 0, 0, var(--opacity-55)) !important;
-        box-shadow: var(--shadow-navbar-dark) !important;
+        backdrop-filter: blur(var(--navbar-glass-blur, 20px)) saturate(130%) !important;
+        background: rgba(20, 20, 24, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.35),
+            0 12px 32px -16px rgba(0, 0, 0, 0.65) !important;
     }
 }
 
@@ -212,8 +222,12 @@ body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"]:not(.scro
     /* "semifull" (scrolled) */
     :root.dark #wallpaper-wrapper~* #navbar[data-transparent-mode="semifull"][data-is-home="true"].scrolled>div,
     :root.dark body:has(#wallpaper-wrapper) #navbar[data-transparent-mode="semifull"][data-is-home="true"].scrolled>div {
-        background: rgba(0, 0, 0, var(--opacity-55)) !important;
-        box-shadow: var(--shadow-navbar-dark) !important;
+        backdrop-filter: blur(var(--navbar-glass-blur, 20px)) saturate(130%) !important;
+        background: rgba(20, 20, 24, 0.72) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        box-shadow:
+            0 1px 2px rgba(0, 0, 0, 0.35),
+            0 12px 32px -16px rgba(0, 0, 0, 0.65) !important;
     }
 }
 

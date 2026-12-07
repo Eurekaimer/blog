@@ -1,5 +1,27 @@
 .custom-md
 
+  // Obsidian callouts (rehype-callouts)
+  .callout
+    mix-blend-mode: normal
+    margin: 1.25rem 0
+    padding: 0.9rem 1rem 0.9rem 1.15rem
+    border: 1px solid unquote("color-mix(in oklch, var(--rc-color-light, #888) 24%, transparent)")
+    border-left: 3px solid var(--rc-color-light, #888)
+    border-radius: calc(var(--radius-large) - 0.5rem)
+    background-color: unquote("color-mix(in oklch, var(--rc-color-light, #888) 8%, transparent)")
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03)
+    line-height: 1.65
+
+  .callout-title
+    margin-bottom: 0.35rem
+    line-height: 1.45
+
+  .callout-content
+    > :first-child
+      margin-top: 0
+    > :last-child
+      margin-bottom: 0
+
   blockquote.admonition
     .bdm-title
       display: flex
@@ -443,3 +465,11 @@ a.card-github.fetch-error
     width: 32px
     height: 32px
     font-size: 16px
+
+// Obsidian callouts - 暗色主题
+:root.dark .custom-md
+  .callout
+    border-color: unquote("color-mix(in oklch, var(--rc-color-dark, #888) 28%, transparent)")
+    border-left-color: var(--rc-color-dark, #888)
+    background-color: unquote("color-mix(in oklch, var(--rc-color-dark, #888) 14%, transparent)")
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25)

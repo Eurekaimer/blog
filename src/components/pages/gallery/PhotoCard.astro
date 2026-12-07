@@ -13,14 +13,14 @@ const { src, albumId, alt = "" } = Astro.props;
     data-fancybox={`gallery-${albumId}`}
     data-src={src}
     data-type="image"
-    class="block rounded-xl overflow-hidden group cursor-pointer"
+    class="block rounded-xl overflow-hidden group cursor-pointer border border-(--line-divider) bg-(--card-bg) shadow-xs transition-[border-color,box-shadow,transform] duration-300 ease-out hover:border-(--primary)/30 hover:shadow-md hover:-translate-y-0.5"
   >
     <img
       src={src}
       alt={alt}
       loading="lazy"
       decoding="async"
-      class="w-full h-auto object-cover transition-transform duration-300 group-hover:scale-105"
+      class="w-full h-auto object-cover transition-transform duration-500 ease-out group-hover:scale-105"
     />
   </div>
 </div>
