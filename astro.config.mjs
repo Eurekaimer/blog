@@ -35,11 +35,13 @@ import rehypeFigure from "./src/plugins/rehype-figure.mjs";
 import { remarkImageGrid } from "./src/plugins/remark-image-grid.js";
 import { remarkHighlight } from "./src/plugins/remark-highlight.js";
 
+const SITE_BASE = "/blog";
+
 // https://astro.build/config
 export default defineConfig({
 	site: "https://www.eurekaimer.icu",
 	
-	base: "/blog",
+	base: SITE_BASE,
 	trailingSlash: "always",
 
 	// 图像优化配置
@@ -160,26 +162,27 @@ export default defineConfig({
 		svelte(),
 		sitemap({
 			filter: (page) => {
-				// 根据页面开关配置过滤sitemap
-				const url = new URL(page);
-				const pathname = url.pathname;
+				// sitemap URL 带 base 前缀，先归一化成站点根相对路径再比较
+				const pathname = new URL(page).pathname
+					.replace(new RegExp(`^${SITE_BASE}(?=/|$)`), "")
+					.replace(/\/+$/, "") || "/";
 
-				if (pathname === "/friends/" && !siteConfig.pages.friends) {
+				if (pathname === "/friends" && !siteConfig.pages.friends) {
 					return false;
 				}
-				if (pathname === "/sponsor/" && !siteConfig.pages.sponsor) {
+				if (pathname === "/sponsor" && !siteConfig.pages.sponsor) {
 					return false;
 				}
-				if (pathname === "/guestbook/" && !siteConfig.pages.guestbook) {
+				if (pathname === "/guestbook" && !siteConfig.pages.guestbook) {
 					return false;
 				}
-				if (pathname === "/bangumi/" && !siteConfig.pages.bangumi) {
+				if (pathname === "/bangumi" && !siteConfig.pages.bangumi) {
 					return false;
 				}
-				if (pathname === "/steam/" && !siteConfig.pages.steam) {
+				if (pathname === "/steam" && !siteConfig.pages.steam) {
 					return false;
 				}
-				if (pathname === "/gallery/" && !siteConfig.pages.gallery) {
+				if (pathname === "/gallery" && !siteConfig.pages.gallery) {
 					return false;
 				}
 
