@@ -1,5 +1,8 @@
 ---
 import { siteConfig } from "@config";
+import "@fontsource/kalam/latin-400.css";
+import "@fontsource/kalam/latin-700.css";
+import "lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css";
 
 const { font: fontConfig } = siteConfig;
 
@@ -13,7 +16,7 @@ const getSelectedFonts = () => {
 
 	return selectedIds
 		.map((id) => fontConfig.fonts[id])
-		.filter((font) => font?.src); // 过滤掉系统字体和不存在的字体
+		.filter((font) => font !== undefined); // 过滤掉不存在的字体；空 src 的条目由构建内联的字体包提供，仍参与字体栈
 };
 
 const selectedFonts = getSelectedFonts();
@@ -45,8 +48,8 @@ const getFontOrigin = (src: string) => {
 	}
 };
 
-const externalFonts = selectedFonts.filter((font) => isExternalFont(font.src));
-const localFonts = selectedFonts.filter((font) => !isExternalFont(font.src));
+const externalFonts = selectedFonts.filter((font) => font.src && isExternalFont(font.src));
+const localFonts = selectedFonts.filter((font) => font.src && !isExternalFont(font.src));
 const externalFontOrigins = Array.from(
 	new Set(externalFonts.map((font) => getFontOrigin(font.src)).filter(Boolean)),
 );
@@ -81,8 +84,8 @@ const fontFamilyStyle = generateFontFamilyStyle();
 ---
 
 <!-- 字体 CDN 预连接 -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 {
+  externalFontOrigins.length > 0 &&
   externalFontOrigins.map((origin) => (
     <>
       <link rel="preconnect" href={origin} crossorigin />

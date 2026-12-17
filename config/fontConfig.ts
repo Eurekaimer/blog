@@ -13,6 +13,7 @@ export const fontConfig = {
 	//
 	// 也可以使用本地字体文件，需自行进行字体子集化处理，否则会因为字体文件庞大增加带宽负担导致页面加载缓慢甚至无法加载
 	// 如果进行字体子集化处理，会导致动态内容（如评论，Bangumi等）无法正确显示字体，因此不推荐使用本地字体文件
+	// 空 src 代表该字体由 FontManager 静态导入 npm 字体包 CSS、经 Vite 打包提供，不参与外部加载或本地 @font-face 生成
 	fonts: {
 		// 系统字体
 		system: {
@@ -50,11 +51,11 @@ export const fontConfig = {
 			display: "swap" as const,
 		},
 
-		// Google Fonts - Kalam（手写体，仅拉丁字形）
+		// 自托管 - Kalam（手写体，仅拉丁字形；由 FontManager 静态导入 npm 包 CSS，经 Vite 打包，不请求 CDN）
 		kalam: {
 			id: "kalam",
 			name: "Kalam",
-			src: "https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap",
+			src: "",
 			family: "Kalam",
 			display: "swap" as const,
 		},
@@ -88,11 +89,11 @@ export const fontConfig = {
 			weight: 600,
 			display: "swap" as const,
 		},
-		//我自己加的
+		// 自托管 - LXGW WenKai Screen（由 FontManager 静态导入 npm 包 CSS，经 Vite 打包，不请求 CDN）
 		LXGW: {
 			id: "LXGW",
 			name: "LXGW WenKai Screen",
-			src: "https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont/style.css",
+			src: "",
 			family: "LXGW WenKai Screen",
 			weight: 400,
 			display: "swap" as const,

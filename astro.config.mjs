@@ -269,7 +269,10 @@ export default defineConfig({
 			// CSS 优化
 			cssCodeSplit: true,
 			cssMinify: "esbuild",
-			assetsInlineLimit: 4096,
+			assetsInlineLimit: (filePath, content) => {
+				if (/\.(?:woff2?|ttf|otf)$/i.test(filePath)) return false;
+				return content.length < 4096;
+			},
 		},
 	},
 });
