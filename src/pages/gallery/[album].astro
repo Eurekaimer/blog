@@ -128,8 +128,12 @@ const columnWidth = galleryConfig.columnWidth || 240;
           class="gallery-masonry"
           style={`column-count: 2; column-gap: 0.75rem; --col-width: ${columnWidth}px;`}
         >
-          {photos.map((photo) => (
-            <PhotoCard src={photo} albumId={albumMeta.id} />
+          {photos.map((photo, index) => (
+            <PhotoCard
+              src={photo}
+              albumId={albumMeta.id}
+              alt={`${albumMeta.name} · ${String(index + 1).padStart(2, "0")}`}
+            />
           ))}
         </div>
       ) : (

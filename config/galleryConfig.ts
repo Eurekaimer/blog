@@ -14,6 +14,34 @@ export const galleryConfig: GalleryConfig = {
 		// tags: 相册标签，用于分类和过滤
 		// 每添加一个数组项就相当于添加了一个相册，记得在 public/gallery/ 目录下创建对应的子目录并放入图片
 		{
+			id: "snow-of-penglai",
+			name: "蓬莱的雪",
+			description: "《蓬莱的雪》（Snow of Penglai）的游戏画面。",
+			date: "2026-12-21",
+			tags: ["蓬莱的雪", "游戏"],
+		},
+		{
+			id: "konosuba",
+			name: "为美好的世界献上祝福！",
+			description: "动画《为美好的世界献上祝福！》（KonoSuba）的截图。",
+			date: "2026-12-15",
+			tags: ["KonoSuba", "动画"],
+		},
+		{
+			id: "os-lab",
+			name: "操作系统实验室",
+			description: "Swift 3 上的 Arch Linux 和 Gentoo 系统信息，还有一张 Gentoo 梗图。",
+			date: "2026-12-12",
+			tags: ["Linux", "Arch Linux", "Gentoo"],
+		},
+		{
+			id: "ansy",
+			name: "Ansy · Dear Santa",
+			description: "一封写给圣诞老人的信。",
+			date: "2026-12-12",
+			tags: ["Ansy", "插画"],
+		},
+		{
 			id: "rust-jokes",
 			name: "Rust 笑话",
 			description: "Rust 编程笑话的截图。",

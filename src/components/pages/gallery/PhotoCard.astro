@@ -18,6 +18,7 @@ const { src, albumId, alt = "" } = Astro.props;
     <img
       src={src}
       alt={alt}
+      title={alt}
       loading="lazy"
       decoding="async"
       class="w-full h-auto object-cover transition-transform duration-500 ease-out group-hover:scale-105"
