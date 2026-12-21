@@ -3,53 +3,53 @@ zh = "content/spec/about.md"
 en = "content/spec/about.en.md"
 
 [[posts]]
-zh = "content/posts/workflow/workflow-v5.md"
-en = "content/posts/workflow/workflow-v5.en.md"
+zh = "content/posts/workflow_zh/workflow-v5.md"
+en = "content/posts/workflow_en/workflow-v5.md"
 
 [[posts]]
-zh = "content/posts/summary/2024-year-in-review.md"
-en = "content/posts/summary/2024-year-in-review.en.md"
+zh = "content/posts/summary_zh/2024-year-in-review.md"
+en = "content/posts/summary_en/2024-year-in-review.md"
 
 [[posts]]
-zh = "content/posts/summary/2025-winter-break-review.md"
-en = "content/posts/summary/2025-winter-break-review.en.md"
+zh = "content/posts/summary_zh/2025-winter-break-review.md"
+en = "content/posts/summary_en/2025-winter-break-review.md"
 
 [[posts]]
-zh = "content/posts/summary/2025-year-in-review.md"
-en = "content/posts/summary/2025-year-in-review.en.md"
+zh = "content/posts/summary_zh/2025-year-in-review.md"
+en = "content/posts/summary_en/2025-year-in-review.md"
 
 [[posts]]
-zh = "content/posts/summary/2025-summer-break-review.md"
-en = "content/posts/summary/2025-summer-break-review.en.md"
+zh = "content/posts/summary_zh/2025-summer-break-review.md"
+en = "content/posts/summary_en/2025-summer-break-review.md"
 
 [[posts]]
-zh = "content/posts/summary/one-year-of-linux.md"
-en = "content/posts/summary/one-year-of-linux.en.md"
+zh = "content/posts/summary_zh/one-year-of-linux.md"
+en = "content/posts/summary_en/one-year-of-linux.md"
 
 [[posts]]
-zh = "content/posts/summary/sophomore-spring-review.md"
-en = "content/posts/summary/sophomore-spring-review.en.md"
+zh = "content/posts/summary_zh/sophomore-spring-review.md"
+en = "content/posts/summary_en/sophomore-spring-review.md"
 
 [[posts]]
-zh = "content/posts/summary/wrestling-with-myself.md"
-en = "content/posts/summary/wrestling-with-myself.en.md"
+zh = "content/posts/summary_zh/wrestling-with-myself.md"
+en = "content/posts/summary_en/wrestling-with-myself.md"
 
 [[posts]]
-zh = "content/posts/summary/slacking-off-diary.md"
-en = "content/posts/summary/slacking-off-diary.en.md"
+zh = "content/posts/summary_zh/slacking-off-diary.md"
+en = "content/posts/summary_en/slacking-off-diary.md"
 
 [[posts]]
-zh = "content/posts/travel/gbc-popup.md"
-en = "content/posts/travel/gbc-popup.en.md"
+zh = "content/posts/travel_zh/gbc-popup.md"
+en = "content/posts/travel_en/gbc-popup.md"
 
 [[posts]]
-zh = "content/posts/travel/gap-tour.md"
-en = "content/posts/travel/gap-tour.en.md"
+zh = "content/posts/travel_zh/gap-tour.md"
+en = "content/posts/travel_en/gap-tour.md"
 
 [[posts]]
-zh = "content/posts/acg/anime-rank.md"
-en = "content/posts/acg/anime-rank.en.md"
+zh = "content/posts/acg_zh/anime-rank.md"
+en = "content/posts/acg_en/anime-rank.md"
 
 [[posts]]
-zh = "content/posts/acg/yuri-reading-list.md"
-en = "content/posts/acg/yuri-reading-list.en.md"
+zh = "content/posts/acg_zh/yuri-reading-list.md"
+en = "content/posts/acg_en/yuri-reading-list.md"

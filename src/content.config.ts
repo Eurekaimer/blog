@@ -3,7 +3,12 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const postsCollection = defineCollection({
-	loader: glob({ pattern: ["**/!(*.en).md", "**/*.mdx"], base: "./content/posts" }),
+	loader: glob({
+		pattern: ["**/*_zh/**/*.md", "**/*_zh/**/*.mdx"],
+		base: "./content/posts",
+		generateId: ({ entry }) =>
+			entry.replace(/(^|\/)([^/]+)_zh\//, "$1$2/").replace(/\.[^.]+$/, ""),
+	}),
 	schema: z.object({
 		title: z.string(),
 		published: z.date(),
@@ -32,7 +37,7 @@ const postsCollection = defineCollection({
 });
 
 const postTranslationsCollection = defineCollection({
-	loader: glob({ pattern: "**/*.en.md", base: "./content/posts" }),
+	loader: glob({ pattern: "**/*_en/**/*.md", base: "./content/posts" }),
 	schema: z.strictObject({
 		title: z.string().trim().min(1),
 		description: z.string().trim().min(1),
