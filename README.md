@@ -37,6 +37,8 @@ Register each pair in [`config/content-languages.toml`](config/content-languages
 
 Post format, frontmatter, reading time, and Chinese/English typography are documented in [`content/posts/README.md`](content/posts/README.md). Run `pnpm format:posts` to format Markdown under `content/posts/` and `pnpm check:posts` to verify it without writing.
 
+Write each moment as `content/moments/YYYY/MM/YYYY-MM-DD-HHmm.md` in local time. Use `2322` if only the date is known. Run `pnpm format:moments` to format all months or `pnpm check:moments` to check without writing.
+
 ## License
 
 The project uses the [MIT License](LICENSE), copyright 2024 saicaca. Retain the license and upstream copyright notices when redistributing it.

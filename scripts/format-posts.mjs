@@ -460,7 +460,7 @@ export async function runCli(argv = process.argv) {
 
 	if (changed > 0) {
 		console.error(
-			`${changed} file(s) need formatting. Run \`pnpm format:posts\` to fix them.`,
+			`${changed} file(s) need formatting. Run \`node scripts/format-posts.mjs --write ${targets.join(" ")}\` to fix them.`,
 		);
 		process.exitCode = 1;
 	} else {
