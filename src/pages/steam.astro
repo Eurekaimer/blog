@@ -326,9 +326,13 @@ function getGameCover(game: SteamGame) {
 	return game.coverUrls[0] || getDefaultCoverUrls(game.appid)[0];
 }
 
-function getGameIcon(game: SteamGame) {
-	if (!game.img_icon_url) return "";
-	return `https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${game.img_icon_url}.jpg`;
+function getGameIconUrls(game: SteamGame) {
+	const hash = game.img_icon_url?.trim();
+	if (!hash) return game.coverUrls;
+	return [
+		`https://media.steampowered.com/steamcommunity/public/images/apps/${game.appid}/${hash}.jpg`,
+		...game.coverUrls,
+	];
 }
 
 function getStoreUrl(appid: number) {
@@ -723,21 +727,27 @@ const filters = [
 								<h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100 m-0">最近玩过</h2>
 							</div>
 							<div class="steam-recent-list">
-								{recentGames.slice(0, recentLimit).map((game) => (
+								{recentGames.slice(0, recentLimit).map((game) => {
+									const iconUrls = getGameIconUrls(game);
+									return (
 									<a class="steam-recent-item" href={getStoreUrl(game.appid)} target="_blank" rel="noopener noreferrer nofollow">
-										{getGameIcon(game) ? (
-											<img src={getGameIcon(game)} alt="" loading="lazy" decoding="async" />
-										) : (
-											<span class="steam-icon-fallback">
-												<Icon name="fa7-brands:steam" />
-											</span>
-										)}
+										<img
+											src={iconUrls[0]}
+											alt=""
+											loading="lazy"
+											decoding="async"
+											data-steam-cover-urls={JSON.stringify(iconUrls)}
+										/>
+										<span class="steam-icon-fallback" aria-hidden="true">
+											<Icon name="fa7-brands:steam" />
+										</span>
 										<span class="min-w-0">
 											<span class="block truncate font-medium">{game.name}</span>
 											<span class="block text-xs text-neutral-500 dark:text-neutral-400">{formatHours(game.playtime_2weeks)}</span>
 										</span>
 									</a>
-								))}
+									);
+								})}
 							</div>
 						</section>
 					)}
@@ -1394,7 +1404,12 @@ const filters = [
 	}
 
 	.steam-recent-item img {
+		object-fit: cover;
 		box-shadow: 0 4px 10px -6px rgba(0, 0, 0, 0.6);
+	}
+
+	.steam-recent-item img:not([hidden]) + .steam-icon-fallback {
+		display: none;
 	}
 
 	.steam-icon-fallback {
