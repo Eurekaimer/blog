@@ -60,35 +60,6 @@ export const fontConfig = {
 			display: "swap" as const,
 		},
 
-		// 小米字体 - MiSans Normal
-		"misans-normal": {
-			id: "misans-normal",
-			name: "MiSans Normal",
-			src: "https://unpkg.com/misans@4.1.0/lib/Normal/MiSans-Normal.min.css",
-			family: "MiSans",
-			weight: 400,
-			display: "swap" as const,
-		},
-
-		// 小米字体 - MiSans Regular
-		"misans-regular": {
-			id: "misans-regular",
-			name: "MiSans Regular",
-			src: "https://unpkg.com/misans@4.1.0/lib/Normal/MiSans-Regular.min.css",
-			family: "MiSans",
-			weight: 500,
-			display: "swap" as const,
-		},
-
-		// 小米字体 - MiSans Semibold
-		"misans-semibold": {
-			id: "misans-semibold",
-			name: "MiSans Semibold",
-			src: "https://unpkg.com/misans@4.1.0/lib/Normal/MiSans-Semibold.min.css",
-			family: "MiSans",
-			weight: 600,
-			display: "swap" as const,
-		},
 		// 自托管 - LXGW WenKai Screen（由 FontManager 静态导入 npm 包 CSS，经 Vite 打包，不请求 CDN）
 		LXGW: {
 			id: "LXGW",

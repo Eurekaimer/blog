@@ -65,6 +65,13 @@ html {
     scroll-behavior: smooth;
 }
 
+/* 桌面宽屏同步放大文字、导航和侧栏，保留浏览器默认字号偏好。 */
+@media (min-width: 80rem) {
+    html {
+        font-size: clamp(100%, 75% + 0.3125vw, 112.5%);
+    }
+}
+
 /* 页面顶部渐变高光效果 */
 .top-gradient-highlight {
     position: fixed;
