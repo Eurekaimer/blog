@@ -41,16 +41,18 @@ check(
 	"按日期升序",
 	entries.every((e, i) => i === 0 || e.date > entries[i - 1].date),
 );
-const real = validateHistory(entries, 30);
-check("无重复日期 / 顺序正确 / 最近数据连续", real.ok, real.errors.join("; "));
+const real = validateHistory(entries);
+check("无重复日期 / 顺序正确", real.ok, real.errors.join("; "));
 check(
-	`最新连续段 >= 30 条（实际 ${real.contiguousTail.length}）`,
-	real.contiguousTail.length >= Math.min(30, entries.length),
+	"趋势图窗口只取最新连续段",
+	selectWindow(entries, defaultMinSnapshots).length ===
+		Math.min(defaultMinSnapshots, real.contiguousTail.length) &&
+		selectWindow(entries, defaultMinSnapshots).at(-1)?.date ===
+			entries.at(-1)?.date,
 );
 check(
-	`最近 ${defaultMinSnapshots} 条窗口连续`,
-	selectWindow(entries, defaultMinSnapshots).length ===
-		Math.min(defaultMinSnapshots, real.contiguousTail.length),
+	"趋势图窗口不跨越断档",
+	findGaps(selectWindow(entries, defaultMinSnapshots)).length === 0,
 );
 
 console.log("\n== 2. 连续性判定");
@@ -68,7 +70,10 @@ check(
 	`截断到断档之后（${run.length} 条）`,
 	run.length === 3 && run[0].date === key("2026-01-01", 60),
 );
-check("断裂数据会被 validateHistory 报错", !validateHistory(broken, 3).ok);
+check(
+	"断裂数据会被 validateHistory 标记",
+	validateHistory(broken).gaps.length === 1,
+);
 
 console.log("\n== 4. 垃圾回收有界");
 const huge = series(

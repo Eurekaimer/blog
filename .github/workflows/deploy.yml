@@ -3,9 +3,6 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [master]
-  schedule:
-    # Every four days at 16:45 UTC (00:45 Asia/Shanghai), after the snapshot job updates data.
-    - cron: "45 16 */4 * *"
   workflow_dispatch:
 
 permissions:
@@ -37,7 +34,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       # 不走 `pnpm build`：Pages 部署不运行本地专用的 koma-bell 同步，
-      # 也不在部署时改写 steam-history.json。
+      # 也不在部署时改写 steam-history.json；实时 Steam 数据仍由 STEAM_API_KEY 提供。
       - name: Build
         run: pnpm icons && pnpm astro build && pnpm exec pagefind --site dist
         env:

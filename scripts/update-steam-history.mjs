@@ -16,8 +16,10 @@ const requestTimeoutMs = 15000;
 const maxAttempts = 3;
 const retentionDays =
 	Number(process.env.STEAM_HISTORY_RETENTION_DAYS) || defaultRetentionDays;
+const cadenceDays = Number(process.env.STEAM_HISTORY_INTERVAL_DAYS) || 4;
 const timeZone = process.env.STEAM_HISTORY_TIMEZONE || "Asia/Shanghai";
 const strict = process.argv.includes("--strict") || process.env.STEAM_STRICT === "1";
+const force = process.argv.includes("--force") || process.env.STEAM_FORCE === "1";
 
 class SteamHttpError extends Error {
 	constructor(label, status) {
@@ -88,6 +90,12 @@ async function getSteamId() {
 		/steamId:\s*["']([^"']+)["']/,
 	);
 	return steamIdMatch?.[1]?.trim() || "";
+}
+
+function daysBetweenDates(from, to) {
+	const fromMs = Date.parse(`${from}T00:00:00Z`);
+	const toMs = Date.parse(`${to}T00:00:00Z`);
+	return Math.round((toMs - fromMs) / (24 * 60 * 60 * 1000));
 }
 
 function getDateKey(date = new Date()) {
@@ -180,8 +188,27 @@ async function main() {
 	const steamId = await getSteamId();
 
 	if (!steamApiKey || !steamId) {
-		console.warn(
-			"[Steam History] 缺少 STEAM_API_KEY 或 Steam ID，跳过快照更新。",
+		const message =
+			"[Steam History] 缺少 STEAM_API_KEY 或 Steam ID，跳过快照更新。";
+		if (strict) {
+			console.error(message);
+			process.exitCode = 1;
+		} else {
+			warn(message);
+		}
+		return;
+	}
+
+	// 读到的是按日期排好序的数组；同一天重复运行就覆盖当天的记录。
+	const history = await readHistory();
+	const today = getDateKey();
+	const lastDate = history.at(-1)?.date;
+	const daysSinceLast = lastDate ? daysBetweenDates(lastDate, today) : Infinity;
+
+	// workflow 每日触发，但默认只在满 4 天时采样；漏跑的那次会在下一次触发时补上。
+	if (!force && daysSinceLast >= 0 && daysSinceLast < cadenceDays) {
+		console.log(
+			`[Steam History] 距上次快照（${lastDate}）仅 ${daysSinceLast} 天，未满 ${cadenceDays} 天，跳过。`,
 		);
 		return;
 	}
@@ -215,7 +242,7 @@ async function main() {
 	)[0];
 
 	const snapshot = {
-		date: getDateKey(),
+		date: today,
 		recordedAt: new Date().toISOString(),
 		totalPlayMinutes,
 		recentPlayMinutes,
@@ -230,8 +257,6 @@ async function main() {
 			: undefined,
 	};
 
-	// 读到的是按日期排好序的数组；同一天重复运行就覆盖当天的记录。
-	const history = await readHistory();
 	const merged = [
 		...history.filter((entry) => entry.date !== snapshot.date),
 		snapshot,

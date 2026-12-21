@@ -3,8 +3,8 @@
 // 这里只放纯函数，脚本（Node）和页面（Astro）共用同一套实现。
 
 /**
- * 正常采样间隔是 4 天（cron 每 4 天一次）；cron 跨月时会有 2~3 天的抖动，
- * 因此把 6 天以内视为「正常间隔」，超过就认为漏跑了一次，属于断档。
+ * 正常采样间隔是 4 天（workflow 每日检查，满 4 天才记录快照）；
+ * 漏跑一次后的补采间隔可达 5 天，因此把 6 天以内视为「正常间隔」。
  */
 export const maxGapDays = 6;
 
@@ -100,10 +100,11 @@ export function pruneHistory(
 }
 
 /**
- * 校验数据文件是否可用：必须按日期升序、无重复、并且最近一段是连续的。
- * 返回 { ok, errors }，供脚本和测试直接断言。
+ * 校验数据文件结构：必须按日期升序、无重复。
+ * 断档是历史事实，不视为数据损坏；图表通过 selectWindow 自动只取最新连续段，
+ * 断档另行通过 gaps 返回供脚本和测试检查。
  */
-export function validateHistory(entries, windowSize = 30) {
+export function validateHistory(entries) {
 	const errors = [];
 
 	for (let i = 1; i < entries.length; i += 1) {
@@ -116,16 +117,10 @@ export function validateHistory(entries, windowSize = 30) {
 		}
 	}
 
-	for (const gap of findGaps(entries)) {
-		errors.push(`断档：${gap.from} -> ${gap.to}（${gap.days} 天）`);
-	}
-
-	const run = latestContiguousRun(entries);
-	if (entries.length >= windowSize && run.length < windowSize) {
-		errors.push(
-			`最新连续数据只有 ${run.length} 条，不足一个 ${windowSize} 条的窗口`,
-		);
-	}
-
-	return { ok: errors.length === 0, errors, contiguousTail: run };
+	return {
+		ok: errors.length === 0,
+		errors,
+		gaps: findGaps(entries),
+		contiguousTail: latestContiguousRun(entries),
+	};
 }

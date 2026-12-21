@@ -33,23 +33,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Astro check
-        run: pnpm check
-
-      - name: Test authoring
-        run: pnpm test:authoring
-
-      - name: Test data
-        run: pnpm test:data
-
-      - name: Test site activity
-        run: node scripts/test-site-activity.mjs
-
-      - name: Test markdown highlight
-        run: node scripts/test-markdown-highlight.mjs
-
-      - name: Test Bangumi snapshot
-        run: node --test scripts/test-bangumi-subscription.mjs
+      - name: Checks and tests
+        run: |
+          pnpm check
+          pnpm test:authoring
+          pnpm test:data
+          pnpm test:format
+          pnpm check:posts
+          node scripts/test-site-activity.mjs
+          node scripts/test-markdown-highlight.mjs
+          node --test scripts/test-bangumi-subscription.mjs
 
       - name: Astro build
         run: pnpm astro build
