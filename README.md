@@ -7,7 +7,7 @@ An [Astro](https://astro.build/) static site based on [Firefly](https://github.c
 - Long-form Markdown and MDX posts with categories, tags, RSS, and Pagefind search.
 - Separate Chinese and English pages for About and paired posts, with a keyboard-accessible language switch.
 - Publication-based archives that can also show a later modification date without disturbing chronology.
-- Post cards show the modification date alongside the publication date when the post was updated later.
+- Post cards show the modification date alongside the publication date when the post was updated later, plus an estimated reading time.
 - Short-form posts, photo galleries with a lightbox, and Bangumi collection pages.
 - Steam library and playtime statistics backed by historical snapshots.
 - Friends, guestbook, sponsor, and About pages; post covers double as Open Graph images, with a site-wide fallback.
@@ -19,10 +19,9 @@ Steam trend windows summarize the nearest available snapshots rather than fixed 
 
 ## Automation
 
-- [Deploy workflow](.github/workflows/deploy.yml): builds and deploys to GitHub Pages on `master` pushes, scheduled runs, or manual dispatch.
-- [Build workflow](.github/workflows/build.yml): builds Astro for `master` pushes and pull requests.
-- [Snapshot workflow](.github/workflows/update-snapshots.yml): refreshes Steam history and Bangumi manga snapshots, then commits the updated data files. Its schedule, `10 16 */4 * *`, runs every fourth day-of-month at 16:10 UTC (days 1, 5, 9, and so on), not daily or at a guaranteed 96-hour interval.
-- [Quality workflow](.github/workflows/biome.yml): currently reports that checks are disabled; it does not run quality checks.
+- [Deploy workflow](.github/workflows/deploy.yml): builds and deploys to GitHub Pages on `master` pushes or manual dispatch.
+- [Build workflow](.github/workflows/build.yml): runs checks, tests, and the Astro build for pull requests or manual dispatch.
+- [Snapshot workflow](.github/workflows/update-snapshots.yml): runs daily at 16:10 UTC; the Steam script records a new snapshot at most once every four days, so a missed run is caught up on the next day, while manual dispatch forces a refresh. A failed Steam refresh fails the workflow; a Bangumi failure warns and keeps the previous snapshot. Changed data files are committed and pushed.
 
 ## Local preview
 
@@ -32,11 +31,11 @@ Run `pnpm dev` and open <http://127.0.0.1:4321/blog/>. The site sets `base: "/bl
 
 See [AGENTS.md](AGENTS.md) for contribution rules and [project memory](agents/memory.md) for established requirements and deferred work. Commits use English Conventional Commit subjects, one concern per commit.
 
-### Bilingual content
-
-Keep the original post in `content/posts/` and place its English translation alongside it as `<filename>.en.md`. The translation's frontmatter has only `title` and `description`; the original controls publication dates, cover, tags, drafts, and passwords. Unpaired originals publish normally, but unregistered English files have no route.
+Split authored posts into language folders: originals in `content/posts/<category>_zh/` and English translations in `content/posts/<category>_en/` with matching filenames, for example `summary_zh/2025-year-in-review.md` and `summary_en/2025-year-in-review.md`. The translation's frontmatter has only `title` and `description`; the original controls publication dates, cover, tags, drafts, and passwords. Unpaired originals publish normally, but unregistered English files have no route. The posts loader strips the `_zh` suffix from collection IDs, so public routes remain `/posts/<category>/<slug>/`.
 
 Register each pair in [`config/content-languages.toml`](config/content-languages.toml) as a `[[posts]]` entry with `zh` and `en` paths. Use exact paths relative to the repository root, not slugs or URLs. The `[about]` table points to the two Markdown files in `content/spec/`. English pages append `en/` to the original URL. Restart `pnpm dev` after changing the pairing file so Astro regenerates its static paths.
+
+Post format, frontmatter, reading time, and Chinese/English typography are documented in [`content/posts/README.md`](content/posts/README.md). Run `pnpm format:posts` to format Markdown under `content/posts/` and `pnpm check:posts` to verify it without writing.
 
 ## License
 
