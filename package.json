@@ -12,6 +12,8 @@
 		"type-check": "tsc --noEmit --isolatedDeclarations",
 		"new-post": "node scripts/new-post.js",
 		"format": "biome format --write ./src",
+		"format:posts": "node scripts/format-posts.mjs --write content/posts",
+		"check:posts": "node scripts/format-posts.mjs --check content/posts",
 		"lint": "biome check --write ./src",
 		"preinstall": "npx only-allow pnpm",
 		"icons": "node scripts/generate-icons.js",
@@ -20,6 +22,7 @@
 		"test:content": "node scripts/test-post-content.mjs",
 		"test:gallery": "node scripts/test-gallery.mjs",
 		"test:authoring": "node --test scripts/test-new-post.mjs",
+		"test:format": "node --test scripts/test-format-posts.mjs",
 		"manga:sync": "node scripts/sync-koma-bell-progress.mjs"
 	},
 	"dependencies": {
