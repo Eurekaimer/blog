@@ -99,10 +99,10 @@ const hiddenCoverTagCount = Math.max(
     </div>
 
     <!-- Score badge -->
-    {item.subject.score && (
-      <div class="bangumi-score">
+    {item.rate > 0 && (
+      <div class="bangumi-score" title="我的评分">
         <span class="bangumi-score-icon" aria-hidden="true">⭐</span>
-        {item.subject.score}
+        {item.rate}
       </div>
     )}
 

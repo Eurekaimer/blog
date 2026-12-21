@@ -15,20 +15,8 @@ interface Props {
 
 const { sectionId, items, isActive, itemsPerPage = 12 } = Astro.props;
 
-const sortedItems = [...items].sort((a, b) => {
-	// 情况 1：如果你想按照 Bangumi 网站上的【全局总评分】排序
-	// 通常结构类似于 a.subject.score 或 a.subject.rating.score
-	const scoreA = a.subject?.score || 0; 
-	const scoreB = b.subject?.score || 0;
-
-	// 情况 2：如果你想按照【你自己的个人打分】排序
-	// 通常结构类似于 a.rate 
-	// const scoreA = a.rate || 0;
-	// const scoreB = b.rate || 0;
-
-	// 降序排列（分数高的在前面）
-	return scoreB - scoreA; 
-});
+// 同分保留 API 顺序，未评分的条目排在最后。
+const sortedItems = [...items].sort((a, b) => (b.rate ?? 0) - (a.rate ?? 0));
 
 // 状态映射
 const statusMap = {
