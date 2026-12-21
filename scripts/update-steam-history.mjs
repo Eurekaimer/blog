@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { ownedGameOptions, summarizeSteamLibrary } from "../src/utils/steam-library.mjs";
 import {
 	defaultMinSnapshots,
 	defaultRetentionDays,
@@ -217,44 +218,23 @@ async function main() {
 		fetchSteamJson("GetOwnedGames", {
 			key: steamApiKey,
 			steamid: steamId,
-			include_appinfo: "true",
-			include_played_free_games: "true",
+			...ownedGameOptions,
 		}),
 		fetchSteamJson("GetRecentlyPlayedGames", {
 			key: steamApiKey,
 			steamid: steamId,
-			count: "100",
+			count: "0",
 		}),
 	]);
 
-	const games = ownedData.response?.games || [];
-	const totalPlayMinutes = games.reduce(
-		(total, game) => total + (game.playtime_forever || 0),
-		0,
+	const { stats } = summarizeSteamLibrary(
+		ownedData.response?.games ?? [],
+		recentData.response?.games ?? [],
 	);
-	const recentPlayMinutes = (recentData.response?.games || []).reduce(
-		(total, game) => total + (game.playtime_2weeks || 0),
-		0,
-	);
-	const playedGames = games.filter((game) => (game.playtime_forever || 0) > 0);
-	const topGame = [...playedGames].sort(
-		(a, b) => (b.playtime_forever || 0) - (a.playtime_forever || 0),
-	)[0];
-
 	const snapshot = {
 		date: today,
 		recordedAt: new Date().toISOString(),
-		totalPlayMinutes,
-		recentPlayMinutes,
-		gameCount: games.length,
-		playedGameCount: playedGames.length,
-		topGame: topGame
-			? {
-					appid: topGame.appid,
-					name: topGame.name,
-					playtime_forever: topGame.playtime_forever || 0,
-				}
-			: undefined,
+		...stats,
 	};
 
 	const merged = [
@@ -269,7 +249,7 @@ async function main() {
 	await writeHistory(nextHistory);
 	const dropped = merged.length - nextHistory.length;
 	console.log(
-		`[Steam History] 已更新 ${snapshot.date} 快照：${Math.round(totalPlayMinutes / 60)} 小时；共 ${nextHistory.length} 条${dropped > 0 ? `，清理 ${dropped} 条` : ""}。`,
+		`[Steam History] 已更新 ${snapshot.date} 快照：${Math.round(stats.totalPlayMinutes / 60)} 小时；共 ${nextHistory.length} 条${dropped > 0 ? `，清理 ${dropped} 条` : ""}。`,
 	);
 	reportGaps(nextHistory);
 }

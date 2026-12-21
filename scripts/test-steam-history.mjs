@@ -1,6 +1,7 @@
 // 数据连续性 + 垃圾回收的测试。
 // 运行：node scripts/test-steam-history.mjs
 import { readFileSync } from "node:fs";
+import { summarizeSteamLibrary } from "../src/utils/steam-library.mjs";
 import {
 	defaultMaxSnapshots,
 	defaultMinSnapshots,
@@ -176,6 +177,24 @@ check(
 	"有断档时：30 条窗口也不会跨越断档",
 	findGaps(selectWindow(withBreak, 30)).length === 0,
 );
+
+console.log("\n== 7. 游戏库与近期游玩按 AppID 合并");
+const library = summarizeSteamLibrary(
+	[
+		{ appid: 1, name: "A", playtime_forever: 90, rtime_last_played: 100 },
+		{ appid: 2, name: "B" },
+		{ appid: 3, name: "C", playtime_forever: 48, playtime_2weeks: 48 },
+	],
+	[
+		{ appid: 1, name: "A", playtime_forever: 120, playtime_2weeks: 2 },
+		{ appid: 4, name: "D", playtime_forever: 12, playtime_2weeks: 12 },
+	],
+);
+check("保留未玩和仅近期接口返回的游戏", library.games.map(g => g.appid).join() === "1,3,4,2");
+check("合并时保留最后游玩时间", library.games[0].rtime_last_played === 100);
+check("同一游戏只统计一次", library.stats.playedGameCount === 3 && library.stats.totalPlayMinutes === 180);
+check("两个来源的近期时长都计入", library.stats.recentPlayMinutes === 62);
+check("全未玩时没有最常玩游戏", !summarizeSteamLibrary([{ appid: 1, name: "A" }], []).stats.topGame);
 
 console.log(`\n${failed === 0 ? "全部通过" : `${failed} 项失败`}`);
 process.exit(failed === 0 ? 0 : 1);

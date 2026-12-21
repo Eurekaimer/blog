@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@config";
 import steamHistory from "@/data/steam-history.json";
+import { ownedGameOptions, summarizeSteamLibrary } from "@/utils/steam-library.mjs";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
 import MainGridLayout from "@/layouts/MainGridLayout.astro";
@@ -117,7 +118,7 @@ const steamApiMaxAttempts = 3;
 const steamApiRetryBaseDelayMs = 500;
 
 let games: SteamGame[] = [];
-let recentGames: SteamGame[] = [];
+let stats: ReturnType<typeof summarizeSteamLibrary>["stats"] | undefined;
 let fetchStatus: "ok" | "missing_config" | "missing_key" | "empty" | "failed" =
 	"ok";
 
@@ -269,40 +270,24 @@ if (!steamId) {
 			fetchSteamJson<SteamOwnedGamesResponse>("GetOwnedGames", {
 				key: steamApiKey,
 				steamid: steamId,
-				include_appinfo: "true",
-				include_played_free_games: "true",
+				...ownedGameOptions,
 			}),
 			fetchSteamJson<SteamRecentlyPlayedResponse>("GetRecentlyPlayedGames", {
 				key: steamApiKey,
 				steamid: steamId,
-				count: String(recentLimit),
+				count: "0",
 			}),
 		]);
 
-		const recentByAppId = new Map<number, SteamOwnedGame>();
-		for (const game of recentData.response?.games || []) {
-			recentByAppId.set(game.appid, game);
-		}
-
-		games = (ownedData.response?.games || [])
-			.map((game) => {
-				const recentGame = recentByAppId.get(game.appid);
-				return {
-					...game,
-					playtime_forever:
-						recentGame?.playtime_forever ?? game.playtime_forever ?? 0,
-					playtime_2weeks:
-						recentGame?.playtime_2weeks ?? game.playtime_2weeks ?? 0,
-					img_icon_url: game.img_icon_url || recentGame?.img_icon_url,
-					coverUrls: getDefaultCoverUrls(game.appid),
-				};
-			})
-			.sort((a, b) => b.playtime_forever - a.playtime_forever);
-
-		const storeDetails = await fetchSteamStoreDetails(
-			games.map((game) => game.appid),
+		const library = summarizeSteamLibrary(
+			ownedData.response?.games ?? [],
+			recentData.response?.games ?? [],
 		);
-		games = games.map((game) => {
+		stats = library.stats;
+		const storeDetails = await fetchSteamStoreDetails(
+			library.games.map((game) => game.appid),
+		);
+		games = library.games.map((game) => {
 			const detail = storeDetails.get(game.appid);
 			return {
 				...game,
@@ -310,15 +295,10 @@ if (!steamId) {
 					detail?.header_image,
 					detail?.capsule_image,
 					detail?.capsule_imagev5,
-					...game.coverUrls,
+					...getDefaultCoverUrls(game.appid),
 				]),
 			};
 		});
-
-		recentGames = games
-			.filter((game) => game.playtime_2weeks > 0)
-			.sort((a, b) => b.playtime_2weeks - a.playtime_2weeks)
-			.slice(0, recentLimit);
 
 		if (games.length === 0) {
 			fetchStatus = "empty";
@@ -329,21 +309,14 @@ if (!steamId) {
 	}
 }
 
-const playedGames = games.filter((game) => game.playtime_forever > 0);
-const unplayedGames = games.filter((game) => game.playtime_forever === 0);
-const totalPlayMinutes = games.reduce(
-	(total, game) => total + game.playtime_forever,
-	0,
-);
-const recentPlayMinutes = recentGames.reduce(
-	(total, game) => total + game.playtime_2weeks,
-	0,
-);
+const recentGames = games
+	.filter((game) => game.playtime_2weeks > 0)
+	.sort((a, b) => b.playtime_2weeks - a.playtime_2weeks);
 const topGames = games.slice(0, topLimit);
-const mostPlayedGame = playedGames[0];
 
 function formatHours(minutes: number) {
 	if (minutes <= 0) return "0 小时";
+	if (minutes < 60) return `${minutes} 分钟`;
 	const hours = minutes / 60;
 	if (hours < 10) return `${hours.toFixed(1)} 小时`;
 	return `${Math.round(hours)} 小时`;
@@ -563,21 +536,11 @@ function buildTrendChart(
 }
 
 const currentHistorySnapshot =
-	fetchStatus === "ok"
+	fetchStatus === "ok" && stats
 		? {
 				date: getDateKeyInTimeZone(),
 				recordedAt: new Date().toISOString(),
-				totalPlayMinutes,
-				recentPlayMinutes,
-				gameCount: games.length,
-				playedGameCount: playedGames.length,
-				topGame: mostPlayedGame
-					? {
-							appid: mostPlayedGame.appid,
-							name: mostPlayedGame.name,
-							playtime_forever: mostPlayedGame.playtime_forever,
-						}
-					: undefined,
+				...stats,
 			}
 		: undefined;
 // 数据文件已按日期排序；构建时如果取到了实时数据，就覆盖当天那一条。
@@ -600,7 +563,7 @@ const trendCharts = [
 const filters = [
 	{ value: "all", label: "全部", count: games.length },
 	{ value: "recent", label: "最近游玩", count: recentGames.length },
-	{ value: "unplayed", label: "未游玩", count: unplayedGames.length },
+	{ value: "unplayed", label: "未游玩", count: games.length - (stats?.playedGameCount ?? 0) },
 ].filter((filter) => filter.value === "all" || filter.count > 0);
 ---
 
@@ -627,7 +590,7 @@ const filters = [
 				</div>
 			</header>
 
-			{fetchStatus === "ok" ? (
+			{fetchStatus === "ok" && stats ? (
 				<>
 					<section class="steam-summary-grid mb-6">
 						<div class="steam-stat">
@@ -636,15 +599,15 @@ const filters = [
 						</div>
 						<div class="steam-stat">
 							<span>总游戏时间</span>
-							<strong>{formatHours(totalPlayMinutes)}</strong>
+							<strong>{formatHours(stats.totalPlayMinutes)}</strong>
 						</div>
 						<div class="steam-stat">
 							<span>近两周</span>
-							<strong>{formatHours(recentPlayMinutes)}</strong>
+							<strong>{formatHours(stats.recentPlayMinutes)}</strong>
 						</div>
 						<div class="steam-stat">
 							<span>最常玩</span>
-							<strong>{mostPlayedGame?.name || "暂无"}</strong>
+							<strong>{stats.topGame?.name || "暂无"}</strong>
 						</div>
 					</section>
 
@@ -753,14 +716,14 @@ const filters = [
 						))}
 					</section>
 
-					{recentGames.length > 0 && (
+					{recentLimit > 0 && recentGames.length > 0 && (
 						<section class="mb-6">
 							<div class="flex items-center gap-2 mb-3">
 								<Icon name="material-symbols:schedule" class="text-(--primary) text-[1.25rem]" />
 								<h2 class="text-lg font-semibold text-neutral-900 dark:text-neutral-100 m-0">最近玩过</h2>
 							</div>
 							<div class="steam-recent-list">
-								{recentGames.map((game) => (
+								{recentGames.slice(0, recentLimit).map((game) => (
 									<a class="steam-recent-item" href={getStoreUrl(game.appid)} target="_blank" rel="noopener noreferrer nofollow">
 										{getGameIcon(game) ? (
 											<img src={getGameIcon(game)} alt="" loading="lazy" decoding="async" />
