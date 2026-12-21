@@ -31,6 +31,7 @@ const {
 	className = "",
 	showTags = true,
 	pinned,
+	minutes,
 } = Astro.props;
 
 const publishedDate = formatDateToYYYYMMDD(published);
@@ -82,6 +83,24 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
         </div>
         <span class="sr-only">{updatedLabel} </span>
         <time class="text-50 text-sm font-medium whitespace-nowrap" datetime={updatedDate}>{updatedDate}</time>
+      </div>
+    )
+  }
+
+  <!-- reading time -->
+  {
+    typeof minutes === "number" && (
+      <div class="flex items-center" title={i18n(I18nKey.readTime)}>
+        <div class="meta-icon" aria-hidden="true">
+          <Icon
+            name="material-symbols:schedule-outline-rounded"
+            class="text-xl"
+          />
+        </div>
+        <span class="sr-only">{i18n(I18nKey.readTime)} </span>
+        <span class="text-50 text-sm font-medium whitespace-nowrap">
+          {minutes} {i18n(minutes === 1 ? I18nKey.minuteCount : I18nKey.minutesCount)}
+        </span>
       </div>
     )
   }

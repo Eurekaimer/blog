@@ -120,6 +120,11 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
       category={category || undefined}
       pinned={pinned}
       password={password}
+      minutes={
+        typeof remarkPluginFrontmatter.minutes === "number"
+          ? remarkPluginFrontmatter.minutes
+          : undefined
+      }
       className="mb-4 post-meta"
     />
 
@@ -224,6 +229,10 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
       ease-out;
   }
 
+  .post-card-image :global(.cover-image-container) {
+    min-height: 0 !important;
+  }
+
   .description-clamped {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -245,11 +254,12 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
 
   :global(.list-mode) .has-cover .post-card-image {
     position: absolute !important;
-    top: 0.5rem !important;
-    bottom: 0.5rem !important;
+    top: 50% !important;
+    bottom: auto !important;
     right: 0.5rem !important;
     width: 9rem !important;
-    aspect-ratio: auto !important;
+    aspect-ratio: 2 / 1 !important;
+    transform: translateY(-50%) !important;
     border-radius: 0.75rem !important;
   }
 
@@ -294,10 +304,12 @@ const descriptionText = description || remarkPluginFrontmatter.excerpt || "";
     }
 
     :global(.list-mode) .has-cover .post-card-image {
-      top: 1rem !important;
-      bottom: 1rem !important;
+      top: 50% !important;
+      bottom: auto !important;
       right: 1rem !important;
       width: var(--coverWidth) !important;
+      aspect-ratio: 2 / 1 !important;
+      transform: translateY(-50%) !important;
       border-radius: 0.75rem !important;
     }
 
