@@ -146,6 +146,7 @@ const siteLang = lang.replace("_", "-");
         <link
           rel="icon"
           href={favicon.src.startsWith("/") ? url(favicon.src) : favicon.src}
+          type={favicon.src.endsWith(".svg") ? "image/svg+xml" : undefined}
           sizes={favicon.sizes}
           media={favicon.theme && `(prefers-color-scheme: ${favicon.theme})`}
         />

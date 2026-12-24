@@ -84,6 +84,7 @@ const fontFamilyStyle = generateFontFamilyStyle();
 ---
 
 <!-- Astro hoists even dynamically imported CSS into blocking stylesheet links. -->
+<link rel="preload" as="style" href={wenKaiStyles} fetchpriority="high" />
 <link rel="stylesheet" href={wenKaiStyles} media="print" onload="this.setAttribute('media','all')" />
 <noscript><link rel="stylesheet" href={wenKaiStyles} /></noscript>
 

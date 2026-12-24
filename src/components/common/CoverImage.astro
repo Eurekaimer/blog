@@ -125,6 +125,7 @@ const remoteReferrerPolicy =
 	id={id}
 	class:list={[className, "cover-image-container overflow-hidden relative"]}
 	data-loading={showLoading ? "true" : "false"}
+	data-preview={preview ? "true" : undefined}
 	data-api-urls={apiUrls.length > 0 ? JSON.stringify(apiUrls) : undefined}
 >
 	<!-- 加载动画 -->
@@ -206,7 +207,7 @@ const remoteReferrerPolicy =
 			height={preview ? 240 : 800}
 			loading={loading}
 			decoding="async"
-			fetchpriority={preview && loading === "lazy" ? "low" : undefined}
+			fetchpriority={preview ? (loading === "eager" ? "high" : "low") : undefined}
 			data-cover-img
 			data-remote="true"
 			referrerpolicy={remoteReferrerPolicy}
@@ -217,6 +218,10 @@ const remoteReferrerPolicy =
 <style>
 	.cover-image-container {
 		min-height: 150px;
+	}
+
+	.cover-image-container[data-preview="true"] {
+		min-height: 0;
 	}
 
 	@media (min-width: 768px) {

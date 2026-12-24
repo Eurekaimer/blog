@@ -106,7 +106,7 @@ if (isLocalSrcLogo) {
                                         <Picture
                                             src={logoImg}
                                             alt={siteConfig.navbar.logo.alt || siteConfig.title}
-                                            class="h-7 w-7 mb-1 mr-2 object-contain"
+                                            class="h-7 w-7 mb-1 mr-2 object-contain dark:invert"
                                             width={28}
                                             height={28}
                                             formats={getImageFormats()}
@@ -116,9 +116,9 @@ if (isLocalSrcLogo) {
                                             decoding="async"
                                         />
                                     ) : siteConfig.navbar.logo?.type === "image" ? (
-                                        <img src={url(siteConfig.navbar.logo.value)} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mb-1 mr-2 object-contain" width="28" height="28" decoding="async" />
+                                        <img src={url(siteConfig.navbar.logo.value)} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mr-2 object-contain dark:invert" width="28" height="28" decoding="async" />
                                     ) : siteConfig.navbar.logo?.type === "url" ? (
-                                        <img src={siteConfig.navbar.logo.value} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mb-1 mr-2 object-contain" width="28" height="28" decoding="async" />
+                                        <img src={siteConfig.navbar.logo.value} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mr-2 object-contain dark:invert" width="28" height="28" decoding="async" />
                                     ) : (
                                         <Icon name="material-symbols:home-pin-outline" class="text-[1.75rem] mb-1 mr-2" />
                                     )}
@@ -163,7 +163,7 @@ if (isLocalSrcLogo) {
             </div>
         )}
         <NavMenuPanel links={links}></NavMenuPanel>
-        <DisplaySettings client:idle></DisplaySettings>
+        {hasDisplaySettings && <DisplaySettings client:idle />}
     </div>
 </div>
 

@@ -16,7 +16,7 @@ export const siteConfig: SiteConfig = {
 	site_url: "https://www.eurekaimer.icu/blog",
 
 	// 站点描述
-	description: "随意乱写的日记本",
+	description: "FK ANT",
 
 	// 站点关键词
 	keywords: [
@@ -47,30 +47,27 @@ export const siteConfig: SiteConfig = {
 		followTheme: false,
 	},
 
-	// Favicon 配置
+	// Favicon 配置（自动匹配浏览器浅/深色主题）
 	favicon: [
 		{
-			// 图标文件路径 from public
-			src: "/favicon/sakura.png",
-			// 可选，指定主题 'light' | 'dark'
-			// theme: "light",
-			// 可选，图标大小
-			// sizes: "32x32",
+			src: "/favicon/ink-plum-light.png",
+			theme: "light",
+			sizes: "128x128",
+		},
+		{
+			src: "/favicon/ink-plum-dark.png",
+			theme: "dark",
+			sizes: "128x128",
 		},
 	],
 
 	// 导航栏配置
 	navbar: {
-		// 导航栏Logo
-		// 支持三种类型：
-		// 1. Astro图标库: { type: "icon", value: "material-symbols:home-pin-outline" }
-		// 2. 本地图片（public目录，不优化）: { type: "image", value: "/assets/images/logo.webp", alt: "Logo" }
-		// 3. 本地图片（src目录，自动优化但会增加构建时间，推荐）: { type: "image", value: "assets/images/logo.webp", alt: "Logo" }
-		// 4. 网络图片: { type: "url", value: "https://example.com/logo.png", alt: "Logo" }
+		// 导航栏Logo（手绘简约黑白墨梅，暗色模式自动反色适配）
 		logo: {
 			type: "image",
-			value: "assets/images/sakura.webp",
-			alt: "🍀",
+			value: "/assets/images/ink-plum.webp",
+			alt: "墨梅",
 		},
 		// 导航栏标题
 		title: "Eurekaimer",
