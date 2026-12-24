@@ -7,7 +7,6 @@ import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import FloatingControls from "@/components/controls/FloatingControls.astro";
-import TypewriterText from "@/components/features/TypewriterText.astro";
 import CategoryBar from "@/components/layout/CategoryBar.astro";
 import {
 	backgroundWallpaper,
@@ -155,14 +154,27 @@ const shouldRenderCategoryBar = !!siteConfig.categoryBar;
 // 检查是否在文章详情页
 const isPostPage = !!postSlug;
 
+const homeTextConfig = backgroundWallpaper.banner?.homeText;
+const homeTextTitle = homeTextConfig?.title ?? "";
+const homeTextTitleClauses = homeTextTitle.includes("。")
+	? homeTextTitle.split(/(?<=。)/).filter(Boolean)
+	: [homeTextTitle];
+const homeTextTitleSize = homeTextConfig?.titleSize || "3rem";
+
+const homeTextSubtitle = homeTextConfig?.subtitle;
+const homeTextSubtitleSize = homeTextConfig?.subtitleSize || "1.5rem";
+const hasHomeSubtitle = Array.isArray(homeTextSubtitle)
+	? homeTextSubtitle.some((item) => item.trim() !== "")
+	: (homeTextSubtitle ?? "").trim() !== "";
+
 // 随机选择副标题（当打字机关闭且为数组时）
 const getRandomSubtitle = () => {
-	const subtitle = backgroundWallpaper.banner?.homeText?.subtitle;
-	if (Array.isArray(subtitle)) {
-		const randomIndex = Math.floor(Math.random() * subtitle.length);
-		return subtitle[randomIndex];
+	if (Array.isArray(homeTextSubtitle)) {
+		const available = homeTextSubtitle.filter((item) => item.trim() !== "");
+		if (available.length === 0) return "";
+		return available[Math.floor(Math.random() * available.length)];
 	}
-	return subtitle;
+	return homeTextSubtitle ?? "";
 };
 const randomSubtitle = getRandomSubtitle();
 
@@ -664,23 +676,14 @@ const bannerCarouselInterval = Math.max(
         <div class={`banner-home-text-overlay absolute inset-0 z-20 flex items-center justify-center ${!showHomeText ? 'hidden' : ''}`}>
             <div class="w-[94%] max-w-[92rem] text-center mb-0">
                 <div class="flex flex-col">
-                    {backgroundWallpaper.banner?.homeText?.title && (
-                        <div class="banner-title font-bold text-white mb-2 lg:mb-4 leading-tight" style={`--banner-title-size: ${backgroundWallpaper.banner.homeText.titleSize || "3rem"}`}>
-                            {backgroundWallpaper.banner.homeText.title}
+                    {homeTextTitle && (
+                        <div class="banner-title font-bold text-white mb-2 lg:mb-4 leading-tight" style={`--banner-title-size: ${homeTextTitleSize}`}>
+                            {homeTextTitleClauses.map((clause) => <span class="banner-title-clause inline-block">{clause}</span>)}
                         </div>
                     )}
-                    {backgroundWallpaper.banner?.homeText?.subtitle && (
-                        <div id="banner-subtitle" class="banner-subtitle text-white/90 leading-snug" style={`--banner-subtitle-size: ${backgroundWallpaper.banner.homeText.subtitleSize || "1.5rem"}`} data-subtitles={JSON.stringify(backgroundWallpaper.banner.homeText.subtitle)}>
-                            {backgroundWallpaper.banner.homeText.typewriter?.enable ? (
-                                <TypewriterText
-                                    text={backgroundWallpaper.banner.homeText.subtitle}
-                                    speed={backgroundWallpaper.banner.homeText.typewriter.speed}
-                                    deleteSpeed={backgroundWallpaper.banner.homeText.typewriter.deleteSpeed}
-                                    pauseTime={backgroundWallpaper.banner.homeText.typewriter.pauseTime}
-                                />
-                            ) : (
-                                randomSubtitle
-                            )}
+                    {hasHomeSubtitle && (
+                        <div id="banner-subtitle" class="banner-subtitle text-white/90 leading-snug" style={`--banner-subtitle-size: ${homeTextSubtitleSize}`} data-subtitles={JSON.stringify(homeTextSubtitle)}>
+                            {randomSubtitle}
                         </div>
                     )}
                 </div>
@@ -688,7 +691,7 @@ const bannerCarouselInterval = Math.max(
         </div>
     )}
 
-    {showHomeText && !backgroundWallpaper.banner?.homeText?.typewriter?.enable && (
+    {showHomeText && hasHomeSubtitle && (
     <script is:inline>
         function setRandomSubtitle() {
             const subtitleElement = document.getElementById('banner-subtitle');

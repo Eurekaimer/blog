@@ -19,7 +19,6 @@ html.is-page-transitioning .banner-home-text-overlay {
 
 /* Banner text styles */
 .banner-title {
-    animation: banner-fadeInUp 0.3s ease-out;
     font-weight: bold;
 }
 

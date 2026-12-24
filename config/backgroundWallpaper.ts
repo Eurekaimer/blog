@@ -57,25 +57,18 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			// 是否允许用户通过控制面板切换横幅标题显示
 			switchable: true,
 			// 主页横幅主标题
-			title: "「不必要なことはしない 必要なことは迅速に」",
+			title: "「仙台葉月は宮城志緒理のことが好き。ほかのものはなにもいらない」",
 			// 主页横幅主标题字体大小
-			titleSize: "3.8rem",
+			titleSize: "2.4rem",
 			// 主页横幅副标题
-			subtitle: [
-				"宁动千江水，不动道人心",
-				"我亦飘零久，十年来，深恩负尽，死生师友",
-				"一旦决心涉足某个领域，就必须拿出不立于人前决不罢休的气概",
-				"灵魂不是只能独行的吗？为什么一个人会因为另一个人而觉得灵魂在共颤",
-				"余生以为期，长逝入君怀",
-				"月光照不到的地方会是一片荒芜吗？",
-			],
+			subtitle: "",
 			// 主页横幅副标题字体大小
 			subtitleSize: "1.5rem",
 			typewriter: {
 				// 是否启用打字机效果
 				// 打字机开启 → 循环显示所有副标题
 				// 打字机关闭 → 每次刷新随机显示一条副标题
-				enable: true,
+				enable: false,
 				// 打字速度（毫秒）
 				speed: 100,
 				// 删除速度（毫秒）
@@ -117,11 +110,11 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 		// 横幅图片轮播配置，仅在当配置多张图片时生效
 		carousel: {
 			// 是否启用横幅图片轮播；关闭时保持每次刷新随机显示一张
-			enable: true,
+			enable: false,
 			// 轮播切换间隔（毫秒）
 			interval: 5000,
 			// 是否允许用户通过控制面板切换横幅轮播
-			switchable: true,
+			switchable: false,
 		},
 		// 水波纹动画效果配置，开启会影响页面性能，请根据自己的喜好开启
 		waves: {

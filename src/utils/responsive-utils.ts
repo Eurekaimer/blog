@@ -220,7 +220,7 @@ export function generateMainContentClasses(
 	}
 
 	classes.push("min-w-0");
-	classes.push("overflow-hidden");
+	classes.push("overflow-x-clip");
 
 	return classes.join(" ");
 }

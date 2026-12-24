@@ -11,6 +11,7 @@ export interface Props {
 	category?: string;
 	tags?: string[];
 	hideUpdateDate?: boolean;
+	singleDate?: boolean;
 	hideTagsForMobile?: boolean;
 	className?: string;
 	words?: number;
@@ -27,6 +28,7 @@ const {
 	category,
 	tags,
 	hideUpdateDate,
+	singleDate = false,
 	hideTagsForMobile,
 	className = "",
 	showTags = true,
@@ -36,7 +38,9 @@ const {
 
 const publishedDate = formatDateToYYYYMMDD(published);
 const updatedDate =
-	!hideUpdateDate && updated && updated.getTime() !== published.getTime()
+	!hideUpdateDate && updated && (singleDate
+		? updated.getTime() > published.getTime()
+		: updated.getTime() !== published.getTime())
 		? formatDateToYYYYMMDD(updated)
 		: undefined;
 const publishedLabel = i18n(I18nKey.publishedAt);
@@ -45,13 +49,14 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
 
 <div
   class:list={[
-    "post-meta-root flex flex-wrap text-neutral-500 dark:text-neutral-400 items-center gap-4 gap-x-4 gap-y-2",
+    "post-meta-root flex items-center",
+    singleDate ? "compact gap-2.5 text-75" : "flex-wrap text-neutral-500 dark:text-neutral-400 gap-x-4 gap-y-2",
     className,
   ]}
 >
   <!-- pinned -->
   {
-    pinned && (
+    pinned && !singleDate && (
       <div class="pinned-btn flex items-center gap-1 bg-(--btn-regular-bg) text-(--btn-content) rounded-md px-2 py-1.5 font-bold">
         <Icon name="material-symbols:pinboard" class="text-xl" />
         <span class="text-sm">{i18n(I18nKey.pinned)}</span>
@@ -60,7 +65,8 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
   }
 
   <!-- publish date -->
-  <div class="flex items-center" title={publishedLabel}>
+  {(!singleDate || !updatedDate) && (
+  <div class="flex items-center" title={`${publishedLabel} ${publishedDate}`}>
     <div class="meta-icon" aria-hidden="true">
       <Icon
         name="material-symbols:calendar-today-outline-rounded"
@@ -70,11 +76,12 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
     <span class="sr-only">{publishedLabel} </span>
     <time class="text-50 text-sm font-medium whitespace-nowrap" datetime={publishedDate}>{publishedDate}</time>
   </div>
+  )}
 
   <!-- update date -->
   {
     updatedDate && (
-      <div class="flex items-center" title={updatedLabel}>
+      <div class="flex items-center" title={`${updatedLabel} ${updatedDate}`}>
         <div class="meta-icon" aria-hidden="true">
           <Icon
             name="material-symbols:edit-calendar-outline-rounded"
@@ -113,8 +120,10 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
     <div class="flex flex-row flex-nowrap items-center">
       <a
         href={getCategoryUrl(category || "")}
-        class="link-lg transition text-50 text-sm font-medium
-                            hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap"
+        class:list={[
+          "inline-flex items-center min-h-6 min-w-6 transition text-50 text-sm font-medium hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap",
+          singleDate ? "px-1 rounded-xs" : "link-lg",
+        ]}
       >
         {category || i18n(I18nKey.uncategorized)}
       </a>
@@ -131,8 +140,8 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
          <div class="flex flex-row flex-nowrap items-center">
            {(tags && tags.length > 0) && tags.map((tag, i) => (
              <div class:list={[{"hidden": i == 0}, "mx-1.5 text-(--meta-divider) text-sm"]}>/</div>
-            <a href={getTagUrl(tag)}
-               class="link-lg transition text-50 text-sm font-medium
+             <a href={getTagUrl(tag)}
+                class="link-lg inline-flex min-h-6 items-center transition text-50 text-sm font-medium
                              hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap">
                {tag.trim()}
              </a>
@@ -143,3 +152,10 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
      )
    }
 </div>
+
+<style>
+  .compact > div { flex-shrink: 0; max-width: 100%; }
+  .compact .meta-icon { width: 1.125rem; height: 1.5rem; margin-right: .25rem; background: none; color: inherit; }
+  .compact .text-50 { color: inherit; }
+  .compact a:hover { color: var(--primary); }
+</style>
