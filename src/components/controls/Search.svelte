@@ -1,249 +1,54 @@
 <script lang="ts">
-import I18nKey from "@i18n/i18nKey";
+import Key from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation-client";
-import { navigateToPage } from "@utils/navigation-utils";
-import { loadPagefind } from "@utils/pagefind-utils";
-import { onMount } from "svelte";
 import Icon from "@/components/common/Icon.svelte";
-import type { SearchResult } from "@/global";
-import { url as formatUrl, getSearchUrl } from "@/utils/url-utils";
 
-// --- State ---
-let keywordDesktop = "";
-let keywordMobile = "";
-let result: SearchResult[] = [];
-let isSearching = false;
-let initialized = false;
-let pagefindLoading = false;
-let debounceTimer: NodeJS.Timeout;
+let keyword = "";
+let panel: HTMLDivElement;
+let content: Promise<typeof import("../pages/AdvancedSearch.svelte")> | undefined;
 
-// --- Mocks for Dev Mode ---
-const fakeResult: SearchResult[] = [
-	{
-		url: formatUrl("/"),
-		meta: { title: "This Is a Fake Search Result" },
-		excerpt:
-			"Because Pagefind cannot work in the <mark>dev</mark> environment.",
-	},
-	{
-		url: formatUrl("/"),
-		meta: { title: "If You Want to Test the Search" },
-		excerpt: "Try running <mark>npm build && npm preview</mark> instead.",
-	},
-];
-
-// --- UI Logic ---
-const togglePanel = () => {
-	document
-		.getElementById("search-panel")
-		?.classList.toggle("float-panel-closed");
-};
-
-const setPanelVisibility = (show: boolean, isDesktop: boolean): void => {
-	const panel = document.getElementById("search-panel");
-	if (
-		!panel ||
-		(isDesktop && !keywordDesktop) ||
-		(!isDesktop && !keywordMobile)
-	)
-		return;
-	show
-		? panel.classList.remove("float-panel-closed")
-		: panel.classList.add("float-panel-closed");
-};
-
-const closeSearchPanel = (): void => {
-	document.getElementById("search-panel")?.classList.add("float-panel-closed");
-	keywordDesktop = "";
-	keywordMobile = "";
-	result = [];
-};
-
-const handleResultClick = (event: Event, url: string): void => {
-	event.preventDefault();
-	closeSearchPanel();
-	navigateToPage(url);
-};
-
-// --- Core Search Logic ---
-const search = async (keyword: string, isDesktop: boolean): Promise<void> => {
-	if (!keyword) {
-		setPanelVisibility(false, isDesktop);
-		result = [];
-		return;
-	}
-	if (!initialized) {
-		void prepareSearch();
-		return;
-	}
-
-	isSearching = true;
-
-	clearTimeout(debounceTimer);
-	debounceTimer = setTimeout(async () => {
-		try {
-			let searchResults: SearchResult[] = [];
-
-			if (import.meta.env.PROD && window.pagefind) {
-				const response = await window.pagefind.search(keyword);
-				searchResults = await Promise.all(
-					response.results.map((item) => item.data()),
-				);
-			} else if (import.meta.env.DEV) {
-				searchResults = fakeResult;
-			}
-
-			result = searchResults;
-			setPanelVisibility(true, isDesktop);
-		} catch (error) {
-			console.error("Search error:", error);
-			result = [];
-			setPanelVisibility(false, isDesktop);
-		} finally {
-			isSearching = false;
-		}
-	}, 300); // 300ms debounce
-};
-
-// Load Pagefind on first search intent (focus, typing, or opening the panel).
-async function prepareSearch(): Promise<void> {
-	if (initialized || pagefindLoading) return;
-	pagefindLoading = true;
-	await loadPagefind();
-	pagefindLoading = false;
-	initialized = true;
-	if (keywordDesktop) search(keywordDesktop, true);
-	if (keywordMobile) search(keywordMobile, false);
+function open() {
+	panel.classList.remove("float-panel-closed");
+	if (!content) content = import("../pages/AdvancedSearch.svelte");
 }
 
-// --- Initialization onMount ---
-onMount(() => {
-	if (import.meta.env.DEV) {
-		console.log("Pagefind mock enabled in development mode.");
-		initialized = true;
-		return;
-	}
-	if (window.pagefind) {
-		initialized = true;
-		if (keywordDesktop) search(keywordDesktop, true);
-		if (keywordMobile) search(keywordMobile, false);
-	}
-});
-
-// --- Reactive Statements ---
-$: if (initialized && (keywordDesktop || keywordDesktop === "")) {
-	search(keywordDesktop, true);
-}
-$: if (initialized && (keywordMobile || keywordMobile === "")) {
-	search(keywordMobile, false);
+function close() {
+	panel.classList.add("float-panel-closed");
 }
 </script>
 
-<!-- search bar for desktop view -->
-<div id="search-bar" class="hidden lg:flex transition-all items-center h-11 mr-2 rounded-lg
-      bg-black/4 hover:bg-black/6 focus-within:bg-black/6
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
-">
-    <Icon icon="material-symbols:search"
-          class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-    <input placeholder="{i18n(I18nKey.search)}" bind:value={keywordDesktop}
-           on:focus={() => void prepareSearch()}
-           on:input={() => void prepareSearch()}
-           class="transition-all pl-10 text-sm bg-transparent outline-0
-         h-full w-40 active:w-60 focus:w-60 text-black/50 dark:text-white/50"
-    >
+<svelte:window on:keydown={(event) => { if (event.key === 'Escape') close(); }} />
+
+<div id="search-bar" class="hidden lg:flex items-center h-11 mr-2 rounded-xs border border-(--line-divider) text-neutral-900 dark:text-neutral-100">
+	<input type="search" aria-label={i18n(Key.search)} placeholder={i18n(Key.search)}
+		aria-controls="search-panel" bind:value={keyword} on:focus={open} on:click={open} on:input={open}
+		class="px-3 text-sm bg-transparent h-full w-36 placeholder:opacity-100" />
+	<button aria-label={i18n(Key.filterTags)} aria-controls="search-panel" on:click={open}
+		class="grid place-items-center size-9 rounded-xs hover:bg-(--btn-plain-bg-hover)">#</button>
 </div>
-
-<!-- toggle btn for phone/tablet view -->
-<button on:click={() => { void prepareSearch(); togglePanel(); }} aria-label="Search Panel" id="search-switch"
-        class="btn-plain scale-animation lg:hidden! rounded-lg w-11 h-11 active:scale-90">
-    <Icon icon="material-symbols:search" class="text-[1.25rem]"></Icon>
+<button id="search-switch" aria-label={i18n(Key.search)} aria-controls="search-panel"
+	on:click={() => panel.classList.contains('float-panel-closed') ? open() : close()}
+	class="grid place-items-center lg:hidden! rounded-xs size-11 text-neutral-900 dark:text-neutral-100">
+	<Icon icon="material-symbols:search" class="text-[1.25rem]" />
 </button>
-
-<!-- search panel -->
-<div id="search-panel" class="float-panel float-panel-closed search-panel absolute md:w-120
-top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
-
-    <!-- search bar inside panel for phone/tablet -->
-    <div id="search-bar-inside" class="flex relative lg:hidden transition-all items-center h-11 rounded-xl
-      bg-black/4 hover:bg-black/6 focus-within:bg-black/6
-      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
-  ">
-        <Icon icon="material-symbols:search"
-              class="absolute text-[1.25rem] pointer-events-none ml-3 transition my-auto text-black/30 dark:text-white/30"></Icon>
-        <input placeholder={i18n(I18nKey.search)} bind:value={keywordMobile}
-               on:focus={() => void prepareSearch()}
-               on:input={() => void prepareSearch()}
-               class="pl-10 absolute inset-0 text-sm bg-transparent outline-0
-               focus:w-60 text-black/50 dark:text-white/50"
-        >
-    </div>
-
-    <!-- search results -->
-    {#if isSearching}
-        <div class="transition first-of-type:mt-2 lg:first-of-type:mt-0 block rounded-xl text-lg px-3 py-2 text-50">
-            {i18n(I18nKey.searchLoading)}
-        </div>
-    {:else if result.length > 0}
-        {#each result.slice(0, 5) as item}
-            <a href={item.url}
-               on:click={(e) => handleResultClick(e, item.url)}
-               class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block
-           rounded-xl text-lg px-3 py-2 hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active)">
-                <div class="transition text-90 inline-flex font-bold group-hover:text-(--primary)">
-                    {@html item.meta.title}
-                    <Icon icon="fa7-solid:chevron-right"
-                          class="transition text-[0.75rem] translate-x-1 my-auto text-(--primary)"></Icon>
-                </div>
-                {#if item.excerpt.includes('<mark>')}
-                    <div class="transition text-sm text-50" style="display: flex; align-items: flex-start; margin-top: 0.1rem">
-                        <div>
-                            {@html item.excerpt}
-                        </div>
-                    </div>
-                {/if}
-
-                {#if item.content && item.content.includes('<mark>')}
-                    <div class="transition text-sm text-30" style="display: flex; align-items: flex-start; margin-top: 0.1rem">
-                        <span style="display: inline-block; background-color: var(--btn-plain-bg-active); color: var(--primary); padding: 0.1em 0.4em; border-radius: 5px; font-size: 0.75em; font-weight: 600; margin-right: 0.5em; shrink: 0;">
-                            {i18n(I18nKey.searchContent)}
-                        </span>
-                        <div>
-                            {@html item.content}
-                        </div>
-                    </div>
-                {/if}
-            </a>
-        {/each}
-        {#if result.length > 5}
-            <a href={getSearchUrl(keywordDesktop || keywordMobile)}
-               on:click={(e) => handleResultClick(e, getSearchUrl(keywordDesktop || keywordMobile))}
-               class="transition first-of-type:mt-2 lg:first-of-type:mt-0 group block rounded-xl text-lg px-3 py-2 hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) text-(--primary) font-bold text-center">
-                <span class="inline-flex items-center">
-                    {i18n(I18nKey.searchViewMore).replace('{count}', (result.length - 5).toString())}
-                    <Icon icon="fa7-solid:arrow-right" class="transition text-[0.75rem] ml-1"></Icon>
-                </span>
-            </a>
-        {/if}
-    {:else if result.length === 0}
-        <div class="transition first-of-type:mt-2 lg:first-of-type:mt-0 block rounded-xl text-lg px-3 py-2 text-50">
-            {i18n(I18nKey.searchNoResults)}
-        </div>
-    {:else if keywordDesktop || keywordMobile}
-        <div class="transition first-of-type:mt-2 lg:first-of-type:mt-0 block rounded-xl text-lg px-3 py-2 text-50">
-            {i18n(I18nKey.searchTypeSomething)}
-        </div>
-    {/if}
+<div id="search-panel" bind:this={panel}
+	class="float-panel float-panel-closed search-panel absolute md:w-120 top-20 left-4 md:left-[unset] right-4 rounded-xs border border-(--line-divider) p-3 text-neutral-900 dark:text-neutral-100">
+	<input id="search-bar-inside" type="search" aria-label={i18n(Key.search)} placeholder={i18n(Key.search)}
+		bind:value={keyword} on:focus={open} on:input={open}
+		class="lg:hidden w-full h-11 px-3 mb-3 rounded-xs border border-(--line-divider) bg-transparent text-neutral-900 dark:text-neutral-100 placeholder:opacity-100" />
+	{#if content}
+		{#await content}
+			<p role="status">{i18n(Key.searchLoading)}</p>
+		{:then module}
+			<svelte:component this={module.default} compact {keyword} onNavigate={close} />
+		{:catch}
+			<p role="alert">{i18n(Key.searchError)}</p>
+		{/await}
+	{/if}
 </div>
 
 <style>
-    input:focus {
-        outline: 0;
-    }
-
-    .search-panel {
-        max-height: calc(100vh - 100px);
-        overflow-y: auto;
-    }
+	.search-panel { max-height: calc(100dvh - 100px); overflow-y: auto; }
+	.float-panel-closed { visibility: hidden; }
+	input::placeholder { color: inherit; }
 </style>
-

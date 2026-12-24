@@ -1,181 +1,206 @@
-<script lang="ts">
-import I18nKey from "@i18n/i18nKey";
+<script context="module" lang="ts">
+import Key from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation-client";
-import { onMount } from "svelte";
+import { formatDateToYYYYMMDD } from "@/utils/date-utils";
 import { loadPagefind } from "@utils/pagefind-utils";
-import Icon from "@/components/common/Icon.svelte";
-import type { SearchResult } from "@/global";
-import { url as formatUrl } from "@/utils/url-utils";
+import { url } from "@/utils/url-utils";
+import { onMount } from "svelte";
 
-// --- Props ---
-export let title = i18n(I18nKey.search);
-export let description = "";
-
-// --- State ---
-let keyword = "";
-let results: SearchResult[] = [];
-let isSearching = false;
-let initialized = false;
-
-// 在客户端获取 URL 参数
-const getInitialKeyword = (): string => {
-	if (typeof window !== "undefined") {
-		const searchParams = new URLSearchParams(window.location.search);
-		return searchParams.get("q") || "";
-	}
-	return "";
+type Post = {
+	id: string;
+	title: string;
+	description: string;
+	published: number;
+	category: string;
+	tags: string[];
 };
+type Hit = { href: string; title: string; excerpt: string; post?: Post };
+let pending: Promise<Post[]> | undefined;
 
-// --- Mocks for Dev Mode ---
-const fakeResult: SearchResult[] = [
-	{
-		url: formatUrl("/"),
-		meta: { title: "Dev Mode Search Result 1" },
-		excerpt: "This is a <mark>mock</mark> result for development.",
-	},
-	{
-		url: formatUrl("/"),
-		meta: { title: "Dev Mode Search Result 2" },
-		excerpt: "Pagefind only works in <mark>production</mark> build.",
-	},
-];
+async function metadata(): Promise<Post[]> {
+	const cache = window as Window & { __allPostMetaCache?: Post[] };
+	if (cache.__allPostMetaCache) return cache.__allPostMetaCache;
+	pending ??= fetch(url("/api/allPostMeta.json")).then(async (response) => {
+		if (!response.ok) throw new Error(response.statusText);
+		const data: Post[] = await response.json();
+		cache.__allPostMetaCache = data;
+		return data;
+	}).finally(() => { pending = undefined; });
+	return pending;
+}
 
-// --- Core Search Logic ---
-const search = async () => {
-	if (!initialized || !keyword.trim()) {
-		results = [];
-		return;
+function tagIndex(posts: Post[]) {
+	const counts = new Map<string, number>();
+	for (const post of posts) {
+		for (const tag of new Set(post.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
 	}
-	isSearching = true;
+	return [...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b));
+}
 
-	try {
-		if (import.meta.env.PROD && window.pagefind) {
-			const response = await window.pagefind.search(keyword);
-			const rawResults = await Promise.all(
-				response.results.map((item) => item.data()),
-			);
-			results = rawResults;
-		} else if (import.meta.env.DEV) {
-			// 开发模式下的模拟结果
-			results = fakeResult.filter(
-				(item) =>
-					item.excerpt.toLowerCase().includes(keyword.toLowerCase()) ||
-					item.meta.title.toLowerCase().includes(keyword.toLowerCase()),
-			);
-		}
-	} catch (error) {
-		console.error("Search error:", error);
-		results = [];
-	} finally {
-		isSearching = false;
+function searchUrl(query: string, tags: string[]) {
+	const params = new URLSearchParams();
+	if (query) params.set("q", query);
+	for (const tag of tags) params.append("tag", tag);
+	return url("/search/") + (params.size ? `?${params}` : "");
+}
+
+function slug(href: string) {
+	return decodeURIComponent(new URL(href, location.origin).pathname)
+		.replace(/^.*?\/posts\//, "").replace(/\/(index\.html)?$/, "");
+}
+
+async function matches(query: string, posts: Post[]): Promise<Hit[]> {
+	const local = (post: Post): Hit => ({
+		post, href: url(`/posts/${post.id}/`), title: post.title, excerpt: post.description,
+	});
+	if (!query) return posts.map(local);
+	await loadPagefind();
+	if (!window.pagefind) {
+		const term = query.toLowerCase();
+		return posts.filter(post => post.title.toLowerCase().includes(term) ||
+			post.description?.toLowerCase().includes(term)).map(local);
 	}
-};
-
-// --- Initialization onMount ---
-onMount(() => {
-	const initialize = async () => {
-		await loadPagefind();
-		initialized = true;
-
-		// 从 URL 获取初始关键词
-		const initialKeyword = getInitialKeyword();
-		if (initialKeyword) {
-			keyword = initialKeyword;
-		}
-
-		// 如果有关键词，自动执行搜索
-		if (keyword.trim()) {
-			await search();
-		}
-	};
-
-	void initialize();
-});
-
-let debounceTimer: NodeJS.Timeout;
-const handleInput = () => {
-	clearTimeout(debounceTimer);
-	debounceTimer = setTimeout(() => {
-		search();
-	}, 300);
-};
+	const byId = new Map(posts.map(post => [post.id, post]));
+	const response = await window.pagefind.search(query);
+	return Promise.all(response.results.map(async item => {
+		const data = await item.data();
+		const post = byId.get(slug(data.url));
+		return {
+			post, href: data.url, title: post?.title ?? data.meta.title,
+			excerpt: data.excerpt.replace(/<\/?mark>/g, "") || post?.description || "",
+		};
+	}));
+}
 </script>
 
-<div class="card-base px-6 py-6 md:px-9 md:py-6 mb-4 rounded-(--radius-large)">
-    <!-- Title Section -->
-    <div class="mb-4">
-        <div class="flex items-center gap-3 mb-3">
-            <div class="h-8 w-8 rounded-lg bg-(--primary) flex items-center justify-center text-white dark:text-black/70">
-                <Icon icon="material-symbols:search" class="text-[1.5rem]"></Icon>
-            </div>
-            <div class="text-3xl font-bold text-90">
-                {title}
-            </div>
-        </div>
-        {#if description}
-            <p class="text-base text-50 leading-relaxed">
-                {description}
-            </p>
-        {/if}
-    </div>
+<script lang="ts">
+export let compact = false;
+export let title = i18n(Key.advancedSearch);
+export let description = "";
+export let keyword = "";
+export let onNavigate: (() => void) | undefined = undefined;
 
-    <!-- Search Bar -->
-    <div class="relative flex">
-        <div class="relative flex-1">
-            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                <Icon icon="material-symbols:search" class="text-2xl text-50" />
-            </div>
-            <input
-                type="text"
-                class="block w-full p-4 pl-10 text-sm bg-transparent border border-black/10 dark:border-white/10 rounded-lg focus:ring-2 focus:ring-(--primary) focus:border-(--primary) hover:border-black/20 dark:hover:border-white/20 text-75 placeholder:opacity-50 transition-colors outline-hidden"
-                placeholder={i18n(I18nKey.search)}
-                bind:value={keyword}
-                on:input={handleInput}
-            >
-        </div>
-    </div>
-</div>
+let posts: Post[] | undefined;
+let selected: string[] = [];
+let expanded = false;
+let ready = false;
+let loading = true;
+let failed = false;
+let hits: Hit[] = [];
+let timer: ReturnType<typeof setTimeout>;
+let revision = 0;
 
-<div class="grid grid-cols-1 gap-4">
-    <!-- Results Area -->
-    <div>
-        {#if isSearching}
-            <div class="flex justify-center py-10">
-                <Icon icon="svg-spinners:ring-resize" class="text-4xl text-(--primary)" />
-            </div>
-        {:else if results.length > 0}
-            <div class="space-y-4">
-                {#each results as result}
-                    <div class="card-base p-6 block rounded-(--radius-large)">
-                        <a href={result.url} class="block group">
-                            <h5 class="mb-2 text-2xl font-bold tracking-tight text-90 group-hover:text-(--primary) transition-colors">
-                                {@html result.meta.title}
-                            </h5>
-                            <p class="font-normal text-75">
-                                {@html result.excerpt}
-                            </p>
-                        </a>
-                    </div>
-                {/each}
-            </div>
-        {:else if keyword}
-            <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
-                {i18n(I18nKey.searchNoResults)}
-            </div>
-        {:else}
-             <div class="card-base p-10 text-center text-50 rounded-(--radius-large)">
-                {i18n(I18nKey.searchTypeSomething)}
-            </div>
-        {/if}
-    </div>
+onMount(() => {
+	if (!compact) {
+		const params = new URLSearchParams(location.search);
+		keyword = params.get("q") ?? "";
+		selected = [...new Set(params.getAll("tag").flatMap(value => value.split(","))
+			.map(tag => tag.trim()).filter(Boolean))];
+	} else {
+		void loadPagefind();
+	}
+	ready = true;
+	metadata().then(data => { posts = data; }).catch(() => { failed = true; });
+	return () => { clearTimeout(timer); revision++; };
+});
+
+function toggle(tag: string) {
+	selected = selected.includes(tag) ? selected.filter(t => t !== tag) : [...selected, tag];
+}
+
+function search(query: string, data: Post[]) {
+	clearTimeout(timer);
+	const current = ++revision;
+	failed = false;
+	loading = true;
+	timer = setTimeout(async () => {
+		try {
+			const result = await matches(query, data);
+			if (current === revision) hits = result;
+		} catch {
+			if (current === revision) failed = true;
+		} finally {
+			if (current === revision) loading = false;
+		}
+	}, query ? 250 : 0);
+}
+
+$: query = keyword.trim();
+$: destination = searchUrl(query, selected);
+$: if (ready && !compact && location.pathname + location.search !== destination) {
+	history.replaceState(history.state, "", destination + location.hash);
+}
+$: tags = posts ? tagIndex(posts) : [];
+$: visible = compact && !expanded ? tags.filter(([tag], i) => i < 12 || selected.includes(tag)) : tags;
+$: if (posts) search(query, posts);
+$: results = selected.length ? hits.filter(hit => selected.every(tag => hit.post?.tags.includes(tag))) : hits;
+</script>
+
+{#snippet chip(tag: string, count?: number)}
+	<button aria-pressed={selected.includes(tag)} on:click={() => toggle(tag)}
+		class="min-h-6 min-w-6 rounded-xs border px-2 py-0.5 text-sm break-all hover:underline {selected.includes(tag) ? 'bg-(--primary) text-white dark:text-neutral-950 border-(--primary)' : 'border-(--line-divider)'}">
+		#{tag}{count ? ` (${count})` : ''}
+	</button>
+{/snippet}
+
+<div class="text-neutral-900 dark:text-neutral-100 {compact ? 'text-sm' : 'space-y-4'}">
+	<section class={compact ? '' : 'card-base rounded-(--radius-large) border border-(--line-divider) p-5'}>
+		{#if !compact}
+			<p class="text-3xl font-bold mb-3">{title}</p>
+			{#if description}<p>{description}</p>{/if}
+			<input type="search" aria-label={i18n(Key.search)} placeholder={i18n(Key.search)} bind:value={keyword}
+				class="w-full mb-4 p-3 bg-transparent border border-(--line-divider) rounded-xs placeholder:opacity-100" />
+		{/if}
+		<div class="flex flex-wrap items-center gap-2 mb-2">
+			<h2 class="font-bold">{i18n(Key.filterTags)}{selected.length ? ` (${selected.length})` : ''}</h2>
+			{#if selected.length}
+				<button class="min-h-6 min-w-6 underline" on:click={() => selected = []}>{i18n(Key.clearTags)}</button>
+			{/if}
+			{#if compact}
+				<a class="ml-auto min-h-6 min-w-6 inline-flex items-center underline" href={destination} on:click={onNavigate}>{i18n(Key.advancedSearch)} →</a>
+			{:else}
+				<button class="ml-auto min-h-6 min-w-6 underline" on:click={() => { keyword = ''; selected = []; }}>{i18n(Key.resetSearch)}</button>
+			{/if}
+		</div>
+		<div class="flex flex-wrap gap-1.5">
+			{#each visible as [tag, count] (tag)}{@render chip(tag, count)}{/each}
+			{#if compact && tags.length > 12}
+				<button class="min-h-6 min-w-6 px-1 underline" aria-expanded={expanded} on:click={() => expanded = !expanded}>
+					{i18n(expanded ? Key.hideTags : Key.showTags)}
+				</button>
+			{/if}
+		</div>
+	</section>
+	<div role="status">
+		{#if failed}{i18n(Key.searchError)}
+		{:else if loading}{i18n(Key.searchLoading)}
+		{:else if !results.length && (query || selected.length)}{i18n(Key.searchNoResults)}{/if}
+	</div>
+	{#if !failed && !loading && (query || selected.length)}
+		{#each compact ? results.slice(0, 6) : results as hit}
+			<article class={compact ? 'mt-2 pt-2 border-t border-(--line-divider)' : 'card-base rounded-(--radius-large) border border-(--line-divider) p-5'}>
+				<h2 class={compact ? 'font-bold' : 'font-bold text-xl'}>
+					<a class="inline-block min-h-6 min-w-6 hover:underline" href={hit.href} on:click={onNavigate}>{hit.title}</a>
+				</h2>
+				{#if !compact && hit.post}
+					{@const date = formatDateToYYYYMMDD(new Date(hit.post.published))}
+					<p class="my-2 text-sm"><time datetime={date}>{date}</time> {hit.post.category}</p>
+					<div class="flex flex-wrap gap-1.5 mb-2">
+						{#each hit.post.tags as tag}{@render chip(tag)}{/each}
+					</div>
+				{/if}
+				{#if hit.excerpt}<p class:line-clamp-2={compact}>{hit.excerpt}</p>{/if}
+			</article>
+		{/each}
+		{#if compact && results.length > 6}
+			<a class="inline-block min-h-6 min-w-6 mt-2 underline" href={destination} on:click={onNavigate}>
+				{i18n(Key.searchViewMore).replace('{count}', String(results.length - 6))}
+			</a>
+		{/if}
+	{/if}
 </div>
 
 <style>
-    /* 关键字高亮效果 - 主题色 */
-    :global(mark) {
-        background: transparent;
-        color: var(--primary);
-        font-weight: 600;
-        padding: 0 0.1em;
-    }
+	button, a { min-width: 24px; min-height: 24px; }
+	input::placeholder { color: inherit; }
 </style>
