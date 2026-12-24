@@ -244,33 +244,17 @@ html {
     }
 
     /* 开启边框和阴影效果时的样式 */
-    .enable-card-border .card-base {
-        @apply transition-all duration-300 border border-(--line-divider);
-        box-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.03),
-            0 8px 24px -18px rgba(0, 0, 0, 0.22);
-    }
-    .enable-card-border .card-base-transparent {
-        @apply transition-all duration-300 border border-(--line-divider);
-        box-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.03),
-            0 8px 24px -18px rgba(0, 0, 0, 0.22);
-    }
-
-    :root.dark .enable-card-border .card-base {
-        box-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.3),
-            0 10px 28px -18px rgba(0, 0, 0, 0.65);
-    }
-    :root.dark .enable-card-border .card-base-transparent {
-        box-shadow:
-            0 1px 2px rgba(0, 0, 0, 0.3),
-            0 10px 28px -18px rgba(0, 0, 0, 0.65);
+    .enable-card-border .card-base,
+    .enable-card-border .card-base-transparent,
+    .float-panel,
+    .dropdown-content {
+        @apply border border-(--line-divider);
+        box-shadow: 0 1px 0 var(--line-divider);
     }
 
     /* 导航栏样式适配（semifull 滚动态使用自己的毛玻璃描边） */
     .enable-card-border #navbar:not([data-transparent-mode="semifull"].scrolled) > div:not(.absolute) {
-        @apply transition-all duration-300 border shadow-xs;
+        @apply transition-colors duration-150 border;
         border-color: var(--line-divider) !important;
     }
 
@@ -309,13 +293,13 @@ html {
         @apply drop-shadow-[0_2px_4px_rgba(0,0,0,0.005)]
     }
     .link {
-        @apply transition-colors duration-150 rounded-md p-1 -m-1 expand-animation;
+        @apply transition-colors duration-150 rounded-md p-1 expand-animation;
     }
     .link-lg {
-        @apply transition-colors duration-150 rounded-md p-1.5 -m-1.5 expand-animation;
+        @apply transition-colors duration-150 rounded-md p-1.5 expand-animation;
     }
     .float-panel {
-        @apply top-21 rounded-(--radius-large) overflow-hidden bg-(--card-bg) transition-colors duration-150 shadow-xl border border-black/5 dark:border-white/10
+        @apply top-21 rounded-(--radius-large) overflow-hidden bg-(--float-panel-bg) transition-colors duration-150;
     }
     .float-panel-closed {
         @apply -translate-y-1 opacity-0 pointer-events-none
@@ -335,7 +319,7 @@ html {
         @apply pointer-events-none text-black/10 dark:text-white/10
     }
     .btn-plain {
-        @apply transition-colors duration-150 relative flex items-center justify-center bg-none
+        @apply transition-colors duration-150 rounded-md relative flex items-center justify-center bg-none
         text-black/75 hover:text-(--primary) dark:text-white/75 dark:hover:text-(--primary);
         &:not(.scale-animation) {
             @apply hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active)
@@ -349,7 +333,7 @@ html {
     }
     .btn-regular {
         @apply transition-colors duration-150 flex items-center justify-center bg-(--btn-regular-bg) hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active)
-        text-(--btn-content) dark:text-white/75
+        rounded-md text-(--btn-content)
     }
 
     .link-underline {
@@ -381,7 +365,7 @@ html {
         @apply text-black/75 dark:text-white/75
     }
     .text-50 {
-        @apply text-black/50 dark:text-white/50
+        @apply text-black/65 dark:text-white/70
     }
     .text-30 {
         @apply text-black/30 dark:text-white/30
@@ -410,19 +394,11 @@ html {
     }
 
     .dropdown-content {
-        @apply bg-(--card-bg) rounded-(--radius-large) shadow-xl border border-black/5 dark:border-white/10 py-2 min-w-48;
+        @apply bg-(--float-panel-bg) rounded-(--radius-large) py-2 min-w-48;
     }
 
     .dropdown-item {
         @apply flex items-center justify-between px-4 py-2.5 text-black/75 dark:text-white/75 hover:text-(--primary) hover:bg-(--btn-plain-bg-hover) transition-colors duration-150 font-medium;
-    }
-
-    .dropdown-item:first-child {
-        @apply rounded-t-[calc(var(--radius-large)-0.5rem)];
-    }
-
-    .dropdown-item:last-child {
-        @apply rounded-b-[calc(var(--radius-large)-0.5rem)];
     }
 
     /* 移动端菜单样式 */
@@ -539,7 +515,12 @@ html {
 }
 
 .post-list-layout-switch button.active {
-  @apply bg-(--primary) text-white;
+  @apply bg-(--primary) text-white dark:text-black/85;
+}
+
+:root.dark .category-pill[data-active],
+:root.dark .bg-\(--primary\).text-white {
+  @apply text-black/85;
 }
 
 .post-list-layout-switch button:not(.active) {

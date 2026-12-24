@@ -120,7 +120,7 @@ function setupCalendar(root: HTMLElement) {
 		return `
         <a href="${postUrlPrefix}${post.id}/" class="calendar-post flex items-center justify-between gap-2 text-[13px] leading-5 text-neutral-700 dark:text-neutral-300 hover:text-(--primary) dark:hover:text-(--primary) transition-colors px-1.5 py-1.5 rounded-md hover:bg-(--btn-plain-bg-hover)">
           <span class="truncate">${post.title}</span>
-          <span class="text-[11px] tabular-nums text-neutral-400 dark:text-neutral-500 shrink-0">${dateStr}</span>
+          <span class="text-[11px] tabular-nums text-neutral-600 dark:text-neutral-400 shrink-0">${dateStr}</span>
         </a>
       `;
 	}

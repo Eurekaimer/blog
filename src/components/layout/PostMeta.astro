@@ -113,7 +113,6 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
     <div class="flex flex-row flex-nowrap items-center">
       <a
         href={getCategoryUrl(category || "")}
-        aria-label={`View all posts in the ${category} category`}
         class="link-lg transition text-50 text-sm font-medium
                             hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap"
       >
@@ -132,8 +131,8 @@ const updatedLabel = updatedDate ? i18n(I18nKey.updatedAt) : undefined;
          <div class="flex flex-row flex-nowrap items-center">
            {(tags && tags.length > 0) && tags.map((tag, i) => (
              <div class:list={[{"hidden": i == 0}, "mx-1.5 text-(--meta-divider) text-sm"]}>/</div>
-             <a href={getTagUrl(tag)} aria-label={`View all posts with the ${tag.trim()} tag`}
-                class="link-lg transition text-50 text-sm font-medium
+            <a href={getTagUrl(tag)}
+               class="link-lg transition text-50 text-sm font-medium
                              hover:text-(--primary) dark:hover:text-(--primary) whitespace-nowrap">
                {tag.trim()}
              </a>

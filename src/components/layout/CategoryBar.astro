@@ -29,7 +29,7 @@ const archiveUrl = url("/archive/");
       data-category-name="__archive__"
     >
       {i18n(I18nKey.archive)}
-      <span class="text-xs opacity-60 ml-1">{totalPosts}</span>
+      <span class="category-count text-xs text-neutral-600 dark:text-neutral-300 ml-1">{totalPosts}</span>
     </a>
     <div class="category-divider shrink-0"></div>
     <div class="scroll-area relative">
@@ -44,7 +44,7 @@ const archiveUrl = url("/archive/");
               data-category-name={cat.name}
             >
               {cat.name}
-              <span class="text-xs opacity-60 ml-1">{cat.count}</span>
+              <span class="category-count text-xs text-neutral-600 dark:text-neutral-300 ml-1">{cat.count}</span>
             </a>
           ))
         }
@@ -114,6 +114,10 @@ const archiveUrl = url("/archive/");
     background: var(--primary);
     border-color: var(--primary);
     color: white;
+  }
+  .category-pill[data-active] .category-count {
+    color: inherit;
+    opacity: 0.85;
   }
   .category-pill[data-active]:hover {
     background: var(--primary);

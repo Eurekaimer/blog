@@ -62,15 +62,15 @@ const calendarConfig = {
 <WidgetLayout id="calendar-widget" class={className} style={style}>
   <div class="calendar-container" data-calendar-config={JSON.stringify(calendarConfig)}>
     <div class="flex justify-between items-center gap-2 mb-3">
-        <button id="prev-month-btn" class="calendar-nav-btn text-neutral-500 dark:text-neutral-400" aria-label="Previous Month">
+        <button id="prev-month-btn" class="calendar-nav-btn text-neutral-600 dark:text-neutral-400" aria-label="Previous Month">
             <Icon name="fa7-solid:chevron-left" class="text-xs" />
         </button>
         <div id="current-month-display" class="calendar-heading text-neutral-800 dark:text-neutral-200"></div>
         <div class="flex items-center gap-1">
-            <button id="reset-month-btn" class="calendar-nav-btn text-neutral-500 dark:text-neutral-400" aria-label="Back to Today">
+            <button id="reset-month-btn" class="calendar-nav-btn text-neutral-600 dark:text-neutral-400" aria-label="Back to Today">
                 <Icon name="fa7-solid:arrow-rotate-left" class="text-xs" />
             </button>
-            <button id="next-month-btn" class="calendar-nav-btn text-neutral-500 dark:text-neutral-400" aria-label="Next Month">
+            <button id="next-month-btn" class="calendar-nav-btn text-neutral-600 dark:text-neutral-400" aria-label="Next Month">
                 <Icon name="fa7-solid:chevron-right" class="text-xs" />
             </button>
         </div>
@@ -81,7 +81,7 @@ const calendarConfig = {
       <!-- 星期标题 -->
       <div class="weekdays grid grid-cols-7 gap-1 mb-1.5">
         {weekDays.map(day => (
-          <div class="text-center text-[11px] tracking-wide text-neutral-400 dark:text-neutral-500 font-medium">
+          <div class="text-center text-[11px] tracking-wide text-neutral-600 dark:text-neutral-400 font-medium">
             {day}
           </div>
         ))}
@@ -121,8 +121,8 @@ const calendarConfig = {
 
 <style>
   :global(.calendar-nav-btn) {
-    width: 1.9rem;
-    height: 1.9rem;
+    width: 2rem;
+    height: 2rem;
     display: flex;
     align-items: center;
     justify-content: center;
