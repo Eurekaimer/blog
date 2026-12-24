@@ -134,13 +134,15 @@ const remoteReferrerPolicy =
 		</div>
 	)}
 
-	<!-- 错误提示（覆盖在回退图片上） -->
-	<div class="error-message absolute inset-0 flex items-center justify-center z-20 hidden pointer-events-none">
-		<span class="text-white text-sm px-3 py-1 rounded bg-black/50">Image API Error</span>
-	</div>
+	{apiUrls.length > 0 && (
+		<!-- 错误提示（覆盖在回退图片上） -->
+		<div class="error-message absolute inset-0 flex items-center justify-center z-20 hidden pointer-events-none">
+			<span class="text-white text-sm px-3 py-1 rounded bg-black/50">Image API Error</span>
+		</div>
+	)}
 
 	<!-- 回退图片（错误时显示） -->
-	{fallbackImg && (
+	{apiUrls.length > 0 && fallbackImg && (
 		<div class="fallback-image absolute inset-0 hidden">
 			<Picture
 				src={fallbackImg}
@@ -159,7 +161,7 @@ const remoteReferrerPolicy =
 			/>
 		</div>
 	)}
-	{!fallbackImg && isFallbackPublic && fallbackPath && (
+	{apiUrls.length > 0 && !fallbackImg && isFallbackPublic && fallbackPath && (
 		<div class="fallback-image absolute inset-0 hidden">
 			<img
 				src={url(fallbackPath)}
@@ -200,8 +202,11 @@ const remoteReferrerPolicy =
 			alt={alt || ""}
 			class={imageClass}
 			style={imageStyle}
+			width={preview ? 320 : 1200}
+			height={preview ? 240 : 800}
 			loading={loading}
 			decoding="async"
+			fetchpriority={preview && loading === "lazy" ? "low" : undefined}
 			data-cover-img
 			data-remote="true"
 			referrerpolicy={remoteReferrerPolicy}

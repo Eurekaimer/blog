@@ -57,13 +57,24 @@ const managerConfigStr = JSON.stringify({
 });
 ---
 
-<script is:inline data-swup-ignore-script define:vars={{ managerConfigStr }}>
+<script
+	id="firefly-music-config"
+	type="application/json"
+	is:inline
+	data-swup-ignore-script
+	set:html={managerConfigStr}
+></script>
+
+<script>
 (function () {
+    var configEl = document.getElementById('firefly-music-config');
+    if (!configEl) return;
+
+    var config = JSON.parse(configEl.textContent || '{}');
+    window.__fireflyMusicConfig = config;
+
     // Singleton guard – only create once
     if (window.__fireflyMusic) return;
-
-    var config = JSON.parse(managerConfigStr);
-    window.__fireflyMusicConfig = config;
 
     // ── Helpers ──────────────────────────────────────────────
     function formatTime(seconds) {
@@ -73,13 +84,18 @@ const managerConfigStr = JSON.stringify({
         return min + ':' + (sec < 10 ? '0' : '') + sec;
     }
 
-    function parseLRC(lrc) {
+    function parseLRC(lrc: string | undefined) {
         if (!lrc) return [];
         var lines = lrc.split('\n');
-        var result = [];
+        var result: Array<{ time: number; text: string }> = [];
         var timeReg = /\[(\d{2}):(\d{2})\.(\d{2,3})\]/g;
         lines.forEach(function (line) {
-            var matches = Array.from(line.matchAll(timeReg));
+            var matches: RegExpExecArray[] = [];
+            var match: RegExpExecArray | null;
+            timeReg.lastIndex = 0;
+            while ((match = timeReg.exec(line)) !== null) {
+                matches.push(match);
+            }
             if (matches.length > 0) {
                 var text = line.replace(timeReg, '').trim();
                 if (text) {
@@ -105,13 +121,37 @@ const managerConfigStr = JSON.stringify({
     document.body.appendChild(audio);
 
     // ── State ────────────────────────────────────────────────
-    var state = {
+    interface Track {
+        name: string;
+        artist: string;
+        url: string;
+        pic: string;
+        lrc?: string;
+    }
+    interface LyricLine {
+        time: number;
+        text: string;
+    }
+    var savedVolume = localStorage.getItem('music-player-volume');
+    var state: {
+        playlist: Track[];
+        currentIndex: number;
+        isPlaying: boolean;
+        playMode: number;
+        volume: number;
+        isMuted: boolean;
+        lyrics: LyricLine[];
+        currentLrcIndex: number;
+        initialized: boolean;
+        initializing: boolean;
+        error: string | null;
+    } = {
         playlist: [],
         currentIndex: 0,
         isPlaying: false,
         playMode: 0, // 0: list, 1: one, 2: random
-        volume: localStorage.getItem('music-player-volume') !== null
-            ? parseFloat(localStorage.getItem('music-player-volume'))
+        volume: savedVolume !== null
+            ? parseFloat(savedVolume)
             : (config.volume || 0.7),
         isMuted: false,
         lyrics: [],
@@ -367,7 +407,15 @@ const managerConfigStr = JSON.stringify({
             if (config.mode === 'meting' && config.meting) {
                 await fetchMetingData();
             } else if (config.mode === 'local') {
-                state.playlist = config.localPlaylist || [];
+                state.playlist = (config.localPlaylist || []).map(function (track) {
+                    return {
+                        name: track.name,
+                        artist: track.artist,
+                        url: track.url,
+                        pic: track.pic || '',
+                        lrc: track.lrc
+                    };
+                });
             }
 
             if (state.playlist.length > 0) {

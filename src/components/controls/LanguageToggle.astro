@@ -15,7 +15,7 @@ const languages = [
 
 <nav
   aria-label={active === "en" ? "Content language" : "内容语言"}
-  class="inline-flex items-center p-0.5 rounded-xl bg-black/5 dark:bg-white/10 border border-(--line-divider) text-xs font-medium shadow-xs"
+  class="inline-flex items-center p-0.5 rounded-xs bg-black/5 dark:bg-white/10 border border-(--line-divider) text-xs font-medium"
 >
   {languages.map(({ key, lang, label }) =>
     key === active ? (
@@ -28,15 +28,20 @@ const languages = [
 
 <style>
   .bilingual-btn {
-    padding: 0.25rem 0.625rem;
-    border-radius: 0.5rem;
-    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: max(24px, 1.5rem);
+    min-width: max(24px, 1.5rem);
+    padding: 0.2rem 0.625rem;
+    border-radius: 0.125rem;
+    color: var(--btn-content);
     user-select: none;
-    transition: color 0.2s ease;
+    transition: color 0.15s ease;
   }
 
   a.bilingual-btn:hover {
-    color: var(--text-primary);
+    color: var(--primary);
   }
 
   a.bilingual-btn:focus-visible {
@@ -46,8 +51,11 @@ const languages = [
 
   .bilingual-btn[aria-current="page"] {
     background-color: var(--primary);
-    color: rgba(0, 0, 0, 0.9);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    color: #ffffff;
     font-weight: 600;
+  }
+
+  :global(:root.dark) .bilingual-btn[aria-current="page"] {
+    color: #141413;
   }
 </style>

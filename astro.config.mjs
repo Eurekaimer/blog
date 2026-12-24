@@ -44,6 +44,10 @@ export default defineConfig({
 	base: SITE_BASE,
 	trailingSlash: "always",
 
+	build: {
+		inlineStylesheets: "always",
+	},
+
 	// 图像优化配置
 	image: {
 		// 全局响应式布局

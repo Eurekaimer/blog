@@ -25,7 +25,7 @@ const widgetId =
     <div class="relative shrink-0 w-14 h-14 group">
             <div class="w-full h-full rounded-full overflow-hidden shadow-md ring-1 ring-black/10 dark:ring-white/10 border border-(--card-bg) relative z-10 bg-[var(--primary)]/10 flex items-center justify-center">
             <Icon name="material-symbols:music-note-rounded" class="text-2xl text-[var(--primary)] opacity-40 absolute" aria-hidden="true" />
-            <img class="music-cover w-full h-full object-cover animate-spin-slow relative z-10 opacity-0 transition-opacity duration-300" src="" alt={i18n(I18nKey.musicCover)} style="animation-play-state: paused;" />
+            <img class="music-cover w-full h-full object-cover animate-spin-slow relative z-10 opacity-0 transition-opacity duration-300" width="56" height="56" loading="lazy" decoding="async" alt={i18n(I18nKey.musicCover)} style="animation-play-state: paused;" />
             </div>
     </div>
 
@@ -145,7 +145,7 @@ const widgetId =
 <template id={`playlist-item-template-${widgetId}`}>
 <div class="playlist-item flex items-center gap-2.5 p-1.5 rounded-lg cursor-pointer hover:bg-(--btn-plain-bg-hover) transition-colors group">
     <div class="w-8 h-8 rounded-md overflow-hidden shrink-0 relative bg-(--btn-regular-bg) ring-1 ring-black/5 dark:ring-white/5">
-        <img src="" class="item-cover w-full h-full object-cover" loading="lazy" alt="" />
+        <img class="item-cover w-full h-full object-cover" width="32" height="32" loading="lazy" decoding="async" alt="" />
         <!-- Active Indicator overlay -->
         <div class="item-active-overlay absolute inset-0 bg-[var(--primary)]/20 hidden items-center justify-center">
                 <Icon name="material-symbols:graphic-eq-rounded" class="text-[var(--primary)] text-sm" />
@@ -312,15 +312,12 @@ const widgetId =
             ui.cover.src = track.pic;
             ui.cover.alt = track.name + ' - ' + track.artist;
         } else {
-            ui.cover.src = '';
+            ui.cover.removeAttribute('src');
             ui.cover.classList.add('opacity-0');
             ui.cover.alt = viewCfg.i18n.noCover;
         }
 
-        // Reset cover rotation
-        ui.cover.classList.remove('animate-spin-slow');
-        void ui.cover.offsetWidth;
-        ui.cover.classList.add('animate-spin-slow');
+        // Cover rotation follows play state; no forced reflow needed.
         ui.cover.style.animationPlayState = 'paused';
 
         // Reset progress
@@ -342,7 +339,11 @@ const widgetId =
 
             if (!itemEl || !img || !title || !artist) return;
 
-            img.src = track.pic || '';
+            if (track.pic) {
+                img.src = track.pic;
+            } else {
+                img.removeAttribute('src');
+            }
             img.alt = track.name + ' - ' + track.artist;
             title.innerText = track.name;
             artist.innerText = track.artist;
@@ -680,11 +681,29 @@ const widgetId =
     }
     }
 
+    function requestManagerInit() {
+        var mgr = window.__fireflyMusic;
+        if (mgr) mgr.init();
+    }
+
+    function hasEagerWidget() {
+        var widgets = document.querySelectorAll<HTMLElement>('[data-music-widget]');
+        for (var i = 0; i < widgets.length; i++) {
+            if (!widgets[i].closest('.float-panel-closed')) return true;
+        }
+        return false;
+    }
+
+    var initRequestBound = false;
+
     function initWidgets() {
         var widgets = document.querySelectorAll<HTMLElement>('[data-music-widget]');
         for (var i = 0; i < widgets.length; i++) initWidget(widgets[i]);
-        var mgr = window.__fireflyMusic;
-        if (mgr) mgr.init();
+        if (!initRequestBound) {
+            initRequestBound = true;
+            window.addEventListener('fm:request-init', requestManagerInit);
+        }
+        if (hasEagerWidget()) requestManagerInit();
     }
 
     initWidgets();

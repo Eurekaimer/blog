@@ -107,16 +107,18 @@ if (isLocalSrcLogo) {
                                             src={logoImg}
                                             alt={siteConfig.navbar.logo.alt || siteConfig.title}
                                             class="h-7 w-7 mb-1 mr-2 object-contain"
+                                            width={28}
+                                            height={28}
                                             formats={getImageFormats()}
                                             fallbackFormat={getFallbackFormat()}
                                             widths={[28, 56]}
                                             loading="eager"
-                                            fetchpriority="high"
+                                            decoding="async"
                                         />
                                     ) : siteConfig.navbar.logo?.type === "image" ? (
-                                        <img src={url(siteConfig.navbar.logo.value)} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mb-1 mr-2 object-contain" fetchpriority="high" />
+                                        <img src={url(siteConfig.navbar.logo.value)} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mb-1 mr-2 object-contain" width="28" height="28" decoding="async" />
                                     ) : siteConfig.navbar.logo?.type === "url" ? (
-                                        <img src={siteConfig.navbar.logo.value} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mb-1 mr-2 object-contain" fetchpriority="high" />
+                                        <img src={siteConfig.navbar.logo.value} alt={siteConfig.navbar.logo.alt || siteConfig.title} class="h-7 w-7 mb-1 mr-2 object-contain" width="28" height="28" decoding="async" />
                                     ) : (
                                         <Icon name="material-symbols:home-pin-outline" class="text-[1.75rem] mb-1 mr-2" />
                                     )}
@@ -136,7 +138,7 @@ if (isLocalSrcLogo) {
             <div class="flex col-start-3 justify-self-end shrink-0">
                 <!--<SearchPanel client:load>-->
                 <Search
-                    client:load
+                    client:idle
                 />
                 {musicPlayerConfig.showInNavbar && (
                     <button aria-label={i18n(I18nKey.music)} class="btn-plain scale-animation rounded-lg h-11 w-11 active:scale-90" id="music-player-switch">
@@ -149,7 +151,7 @@ if (isLocalSrcLogo) {
                         </button>
                 )}
                 {/* @ts-ignore */}
-                <LightDarkSwitch client:load></LightDarkSwitch>
+                <LightDarkSwitch client:idle></LightDarkSwitch>
                 <button aria-label="Menu" name="Nav Menu" class="btn-plain scale-animation rounded-lg w-11 h-11 active:scale-90 lg:hidden!" id="nav-menu-switch">
                     <Icon name="material-symbols:menu-rounded" class="text-[1.25rem]"></Icon>
                 </button>
@@ -161,7 +163,7 @@ if (isLocalSrcLogo) {
             </div>
         )}
         <NavMenuPanel links={links}></NavMenuPanel>
-        <DisplaySettings client:load></DisplaySettings>
+        <DisplaySettings client:idle></DisplaySettings>
     </div>
 </div>
 
@@ -193,6 +195,9 @@ function loadButtonScript() {
             let musicPanel = document.getElementById("music-nav-panel");
             if (musicPanel) {
                 musicPanel.classList.toggle("float-panel-closed");
+                if (!musicPanel.classList.contains("float-panel-closed")) {
+                    window.dispatchEvent(new CustomEvent("fm:request-init"));
+                }
             }
         };
     }
@@ -240,9 +245,6 @@ function initSemifullScrollDetection() {
         window.semifullScrollHandler = undefined;
     }
 
-    // 初始状态不强制加 scrolled，保持透明；滚动后再切换
-    navbar.classList.remove('scrolled');
-
     let ticking = false;
 
     function updateNavbarState() {
@@ -252,14 +254,9 @@ function initSemifullScrollDetection() {
             return;
         }
 
-        const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
         const threshold = 50; // 滚动阈值，可以根据需要调整
-        // 使用批量DOM操作优化性能
-        if (scrollTop > threshold) {
-            navbar!.classList.add('scrolled');
-        } else {
-            navbar!.classList.remove('scrolled');
-        }
+        navbar!.classList.toggle('scrolled', scrollTop > threshold);
 
         ticking = false;
     }
@@ -271,19 +268,14 @@ function initSemifullScrollDetection() {
         }
     }
 
-    // 移除之前的滚动事件监听器（如果存在）
-    if (window.semifullScrollHandler) {
-        window.removeEventListener('scroll', window.semifullScrollHandler as () => void);
-    }
-
     // 保存新的事件处理器引用
     window.semifullScrollHandler = requestTick as unknown as (() => void);
 
     // 监听滚动事件
     window.addEventListener('scroll', requestTick, { passive: true });
 
-    // 初始化状态
-    updateNavbarState();
+    // 在下一帧同步初始状态，避免首屏 DOM 写后读触发强制重排
+    requestTick();
 }
 
 // 将函数暴露到全局对象，供页面切换时调用

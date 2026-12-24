@@ -2,7 +2,7 @@
 import { siteConfig } from "@config";
 import "@fontsource/kalam/latin-400.css";
 import "@fontsource/kalam/latin-700.css";
-import "lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css";
+import wenKaiStyles from "lxgw-wenkai-screen-webfont/lxgwwenkaiscreen.css?url";
 
 const { font: fontConfig } = siteConfig;
 
@@ -82,6 +82,10 @@ const generateFontFamilyStyle = () => {
 
 const fontFamilyStyle = generateFontFamilyStyle();
 ---
+
+<!-- Astro hoists even dynamically imported CSS into blocking stylesheet links. -->
+<link rel="stylesheet" href={wenKaiStyles} media="print" onload="this.setAttribute('media','all')" />
+<noscript><link rel="stylesheet" href={wenKaiStyles} /></noscript>
 
 <!-- 字体 CDN 预连接 -->
 {

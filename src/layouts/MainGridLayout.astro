@@ -35,8 +35,6 @@ import {
 import { url } from "@/utils/url-utils";
 import Layout from "./Layout.astro";
 
-import "@/styles/markdown.css";
-import "@/styles/expressive-code.css";
 
 interface Props {
 	title?: string;
@@ -62,6 +60,10 @@ const backgroundImages = getBackgroundImages();
 // 随机图与轮播只在存在多张同类背景图时才需要
 const bannerHasMultipleImages =
 	backgroundImages.mobile.length > 1 || backgroundImages.desktop.length > 1;
+const unifiedBanner =
+	!bannerHasMultipleImages &&
+	backgroundImages.desktop.length === 1 &&
+	backgroundImages.desktop[0] === backgroundImages.mobile[0];
 
 const {
 	title,
@@ -366,7 +368,7 @@ const bannerCarouselInterval = Math.max(
 	(isOverlayMode && !isWallpaperSwitchable) || (isWallpaperSwitchable && !isBannerMode) ? 'wallpaper-overlay' : ''
 ]} style={
 	isWallpaperSwitchable
-		? `top: -${BANNER_HEIGHT_EXTEND}vh; display: none; --overlay-opacity: ${backgroundWallpaper.overlay?.opacity ?? 0.8}; --overlay-z-index: ${backgroundWallpaper.overlay?.zIndex ?? -1}; --overlay-blur: ${backgroundWallpaper.overlay?.blur ?? 0}px;`
+		? `top: -${BANNER_HEIGHT_EXTEND}vh; --overlay-opacity: ${backgroundWallpaper.overlay?.opacity ?? 0.8}; --overlay-z-index: ${backgroundWallpaper.overlay?.zIndex ?? -1}; --overlay-blur: ${backgroundWallpaper.overlay?.blur ?? 0}px;`
 		: isOverlayMode
 			? `--overlay-opacity: ${backgroundWallpaper.overlay?.opacity ?? 0.8}; --overlay-z-index: ${backgroundWallpaper.overlay?.zIndex ?? -1}; --overlay-blur: ${backgroundWallpaper.overlay?.blur ?? 0}px;`
 			: `top: -${BANNER_HEIGHT_EXTEND}vh`
@@ -378,8 +380,25 @@ const bannerCarouselInterval = Math.max(
          data-carousel-enabled={bannerCarouselEnabledDefault}
          data-carousel-switchable={bannerCarouselSwitchable}
          data-carousel-interval={bannerCarouselInterval}>
+        {unifiedBanner && (
+            <div class="banner-image-slot-unified absolute inset-0">
+                <ImageWrapper
+                    id="banner"
+                    alt="Background image of the blog"
+                    class="object-cover h-full w-full"
+                    src={backgroundImages.desktop[0]}
+                    position={backgroundWallpaper.banner?.position}
+                    formats={["avif", "webp"]}
+                    widths={[480, 768, 1080, 1440]}
+                    sizes="100vw"
+                    loading="eager"
+                    fetchpriority="high"
+                    quality={60}
+                />
+            </div>
+        )}
         <!-- Mobile: 默认渲染第一张，其余放入 template 避免浏览器预加载 -->
-        {backgroundImages.mobile.length > 0 && (
+        {!unifiedBanner && backgroundImages.mobile.length > 0 && (
             <div class="banner-image-slot-mobile absolute inset-0 block lg:hidden">
                 <ImageWrapper
                     alt="Mobile background image of the blog"
@@ -410,7 +429,7 @@ const bannerCarouselInterval = Math.max(
             </template>
         ))}
         <!-- Desktop: 默认渲染第一张，其余放入 template -->
-        {backgroundImages.desktop.length > 0 && (
+        {!unifiedBanner && backgroundImages.desktop.length > 0 && (
             <div class="banner-image-slot-desktop absolute inset-0 hidden lg:block">
                 <ImageWrapper
                     id="banner"
