@@ -1909,5 +1909,18 @@
       "name": "Slay the Spire",
       "playtime_forever": 9019
     }
+  },
+  "2026-12-26": {
+    "date": "2026-12-26",
+    "recordedAt": "2026-12-25T21:18:24.117Z",
+    "totalPlayMinutes": 31942,
+    "recentPlayMinutes": 1310,
+    "gameCount": 83,
+    "playedGameCount": 44,
+    "topGame": {
+      "appid": 646570,
+      "name": "Slay the Spire",
+      "playtime_forever": 9019
+    }
   }
 }
