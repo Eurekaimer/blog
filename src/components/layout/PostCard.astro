@@ -21,11 +21,10 @@ interface Props {
 	image: string;
 	description: string;
 	pinned?: boolean;
-	password?: boolean;
 	loading?: "lazy" | "eager";
 }
 const { entry, title, url, published, updated, tags, category, image,
-	description, pinned, password, loading = "lazy" } = Astro.props;
+	description, pinned, loading = "lazy" } = Astro.props;
 const processedImage = processCoverImageSync(image, entry.id);
 const { remarkPluginFrontmatter: { excerpt, minutes } } = await render(entry);
 const rows = [
@@ -40,7 +39,7 @@ if (siteConfig.postListLayout.showTags) rows.push({ kind: "tags", label: i18n(I1
     <div class="flex items-center gap-2 min-w-0">
       {pinned && <span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 text-xs font-bold border border-(--primary) bg-(--primary) text-white dark:text-neutral-950 rounded-xs">{i18n(I18nKey.pinned)}</span>}
       <a href={url} title={title} class="post-card-title truncate flex-1 min-w-0 min-h-6 font-bold text-lg text-90 hover:text-(--primary)">
-        {password && <Icon name="material-symbols:lock-outline" class="inline align-middle mr-1" />}{title}
+        {title}
       </a>
     </div>
     {rows.map(({ kind, label }) => (

@@ -4,7 +4,7 @@
 
 - Correct Chinese/English prose spacing and unambiguous spelling/casing in context. Ask about uncertain terms instead of guessing. Preserve proper names, opinions, code, math, URLs, file paths, identifiers, and image links. Presentation-only edits must not change publication or modification dates.
 - Only the second item of the opening frustrating-moments callout in `content/posts/summary_zh/2025-year-in-review.md` is obscured. Its English translation is UTF-8 Base64 inside a default-collapsed `[!note]-`. Per the revised request, do not display an encoding label, explanatory text, or code language. No decoding UI. Do not store the original or translated plaintext here. This is reversible obfuscation, not confidentiality or history removal.
-- Other opinions, classmates, schools, departments, and majors remain visible. In particular, do not obscure passages in the Linux anniversary or second-year spring summary. Article test passwords were removed; optional encryption support remains.
+- Other opinions, classmates, schools, departments, and majors remain visible. In particular, do not obscure passages in the Linux anniversary or second-year spring summary. Article passwords and the password-protection module were removed.
 - Retain pnpm 9.14.4 and the locked dependency graph. No incidental upgrades.
 - Root README is formal English. New commits need English `type(scope): summary` subjects, substantive English bodies, and one concern per commit.
 - The user approved the archive design and explicitly authorized commit and push after verification, superseding the earlier visual-review push gate. Preserve a local preview for inspection. Obtain authorization again for unrelated future pushes.
@@ -35,7 +35,7 @@
 
 These are not implemented by the current pass. Review leads originated in static inspection and older ignored build artifacts unless runtime evidence is explicitly noted.
 
-- [ ] Restrict `archive.astro` client-island props to id/title/tags/category/published/updated. It currently forwards full `post.data`; removing current passwords does not eliminate the structural private-frontmatter exposure risk.
+- [ ] Restrict `archive.astro` client-island props to id/title/tags/category/published/updated. Even without password fields, the structural private-frontmatter exposure risk remains.
 - [ ] Broader agent skills/harness, engineering review, CI test execution, and reproducible-install improvements. Existing authoring/content checks and these concise rules are not a full harness or CI redesign.
 - [ ] Reconcile stale upstream `public/robots.txt` with the generated robots route. The current production build confirmed that the public file causes Astro to skip the generated route.
 - [ ] Review base-unsafe sitemap/RSS URLs and local-time publication-date discrepancies.

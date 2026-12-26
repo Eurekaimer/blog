@@ -114,13 +114,6 @@ for (const slug of [
 			`${slug}: article body must not be hidden`,
 		);
 	}
-	assert.equal(
-		document.querySelector(
-			'#encrypted-container, #password-ui, input[type="password"]',
-		),
-		null,
-		`${slug}: obsolete password UI must be absent`,
-	);
 }
 
 console.log("Rendered post content checks passed.");

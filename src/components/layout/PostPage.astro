@@ -19,7 +19,6 @@ const { page } = Astro.props;
       image={entry.data.image}
       description={entry.data.description}
       pinned={entry.data.pinned}
-      password={!!entry.data.password}
       loading={index < 4 && Boolean(entry.data.image?.startsWith("/")) ? "eager" : "lazy"}
     />
   ))}

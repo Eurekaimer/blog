@@ -7,7 +7,7 @@ import { getSortedPostsList } from "@/utils/content-utils";
 
 const sortedPostsList = await getSortedPostsList();
 
-// 只把归档面板需要的字段序列化进 island props，避免密码、描述等
+// 只把归档面板需要的字段序列化进 island props，避免描述等
 // frontmatter 随 HTML 一起下发
 const archivePosts = sortedPostsList.map((post) => ({
 	id: post.id,

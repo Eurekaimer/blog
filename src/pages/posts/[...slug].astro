@@ -3,7 +3,6 @@ import { type CollectionEntry, render } from "astro:content";
 import * as path from "node:path";
 import Comment from "@components/comment/index.astro";
 import Markdown from "@components/common/Markdown.astro";
-import EncryptedPost from "@components/features/EncryptedPost.astro";
 import KatexManager from "@components/features/KatexManager.astro";
 import License from "@components/misc/License.astro";
 import I18nKey from "@i18n/i18nKey";
@@ -278,18 +277,6 @@ const postUsesMath = hasMath((translation ?? entry).body ?? "");
             }
           </div>
         </div>
-        {entry.data.password && (
-          <div class="flex flex-row items-center">
-            <div
-              class="transition h-6 w-6 rounded-md bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50 flex items-center justify-center mr-2"
-            >
-              <Icon name="material-symbols:lock-outline" />
-            </div>
-            <div class="text-sm">
-              {text(I18nKey.postEncrypted)}
-            </div>
-          </div>
-        )}
       </div>
 
       <!-- title -->
@@ -341,77 +328,38 @@ const postUsesMath = hasMath((translation ?? entry).body ?? "");
         )
       }
 
-      {entry.data.password ? (
-        <EncryptedPost password={entry.data.password} slug={entry.id} hint={entry.data.passwordHint}>
-          <Markdown class="mb-6 markdown-content onload-animation">
-            <Content />
-          </Markdown>
+      <Markdown class="mb-6 markdown-content onload-animation">
+        <Content />
+      </Markdown>
 
-          {/* 分享卡片 */}
-          <ShareCard
+      {/* 分享卡片 */}
+      <ShareCard
+        title={title}
+        author={profileConfig.name}
+        description={summary}
+        lang={translatedLang}
+        pubDate={formatDateToYYYYMMDD(entry.data.published)}
+        coverImage={withBase(posterCoverUrl)}
+        url={Astro.url.href}
+        siteTitle={siteConfig.title}
+        avatar={withBase(posterAvatarUrl)}
+      />
+
+      {
+        licenseConfig.enable && (
+          <License
             title={title}
-            author={profileConfig.name}
-            description={summary}
             lang={translatedLang}
-            pubDate={formatDateToYYYYMMDD(entry.data.published)}
-            coverImage={withBase(posterCoverUrl)}
-            url={Astro.url.href}
-            siteTitle={siteConfig.title}
-            avatar={withBase(posterAvatarUrl)}
+            id={entry.id}
+            pubDate={entry.data.published}
+            author={entry.data.author}
+            sourceLink={entry.data.sourceLink}
+            licenseName={entry.data.licenseName}
+            licenseUrl={entry.data.licenseUrl}
+            class="mb-6 rounded-xl license-container onload-animation"
           />
-
-          {
-            licenseConfig.enable && (
-              <License
-                title={title}
-                lang={translatedLang}
-                id={entry.id}
-                pubDate={entry.data.published}
-                author={entry.data.author}
-                sourceLink={entry.data.sourceLink}
-                licenseName={entry.data.licenseName}
-                licenseUrl={entry.data.licenseUrl}
-                class="mb-6 rounded-xl license-container onload-animation"
-              />
-            )
-          }
-        </EncryptedPost>
-      ) : (
-        <>
-          <Markdown class="mb-6 markdown-content onload-animation">
-            <Content />
-          </Markdown>
-
-          {/* 分享卡片 */}
-          <ShareCard
-            title={title}
-            author={profileConfig.name}
-            description={summary}
-            lang={translatedLang}
-            pubDate={formatDateToYYYYMMDD(entry.data.published)}
-            coverImage={withBase(posterCoverUrl)}
-            url={Astro.url.href}
-            siteTitle={siteConfig.title}
-            avatar={withBase(posterAvatarUrl)}
-          />
-
-          {
-            licenseConfig.enable && (
-              <License
-                title={title}
-                lang={translatedLang}
-                id={entry.id}
-                pubDate={entry.data.published}
-                author={entry.data.author}
-                sourceLink={entry.data.sourceLink}
-                licenseName={entry.data.licenseName}
-                licenseUrl={entry.data.licenseUrl}
-                class="mb-6 rounded-xl license-container onload-animation"
-              />
-            )
-          }
-        </>
-      )}
+        )
+      }
     </div>
   </div>
 
@@ -533,5 +481,5 @@ const postUsesMath = hasMath((translation ?? entry).body ?? "");
   <RecommendedPost relatedPosts={relatedPosts} currentPostId={entry.id} />
 
   <!-- 评论 -->
-  {entry.data.comment && !entry.data.password && <Comment post={entry} />}
+  {entry.data.comment && <Comment post={entry} />}
 </MainGridLayout>

@@ -46,7 +46,6 @@ content/posts/
 | `author`、`sourceLink` | string | 否 | 作者与来源链接，默认空字符串 |
 | `licenseName`、`licenseUrl` | string | 否 | 许可信息，默认空字符串 |
 | `comment` | boolean | 否 | 是否显示评论，默认 `true` |
-| `password`、`passwordHint` | string | 否 | 可选的文章加密设置，默认空字符串 |
 
 中文原文示例：
 
@@ -63,7 +62,7 @@ draft: false
 ---
 ```
 
-英文翻译的 frontmatter 使用严格 schema，只允许 `title` 和 `description` 两个非空字符串字段；发布日期、封面、标签、分类、草稿与密码均由中文原文控制：
+英文翻译的 frontmatter 使用严格 schema，只允许 `title` 和 `description` 两个非空字符串字段；发布日期、封面、标签、分类与草稿均由中文原文控制：
 
 ```yaml
 ---
