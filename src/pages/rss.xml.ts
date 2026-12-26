@@ -1,63 +1,84 @@
-import { loadRenderers } from "astro:container";
-import { render } from "astro:content";
-import { getContainerRenderer as getMDXRenderer } from "@astrojs/mdx";
+import { type CollectionEntry, getCollection } from "astro:content";
 import rss, { type RSSFeedItem } from "@astrojs/rss";
-import I18nKey from "@i18n/i18nKey";
-import { i18n } from "@i18n/translation";
-import { getSortedPosts } from "@utils/content-utils";
-import { formatDateI18nWithTime } from "@utils/date-utils";
+import { siteConfig } from "@config";
 import { url } from "@utils/url-utils";
 import type { APIContext } from "astro";
-import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import sanitizeHtml from "sanitize-html";
-import { siteConfig } from "@config";
-import pkg from "../../package.json";
 
-function stripInvalidXmlChars(str: string): string {
-	return str.replace(
-		// biome-ignore lint/suspicious/noControlCharactersInRegex: https://www.w3.org/TR/xml/#charsets
-		/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F-\x9F\uFDD0-\uFDEF\uFFFE\uFFFF]/g,
-		"",
+// Number of recent posts included in the feed.
+const RSS_ITEM_LIMIT = 20;
+const EXCERPT_LENGTH = 160;
+
+function createExcerpt(body: string): string {
+	const paragraph = body
+		.split(/\r?\n\s*\r?\n/)
+		.map((block) => block.trim())
+		.find(
+			(block) =>
+				block.length > 0 &&
+				!/^(#{1,6}\s|>|[-*+]|\[!|\d+\.\s|```|~~~|<)/.test(block),
+		);
+	if (!paragraph) {
+		return "";
+	}
+	const text = paragraph
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+		.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+		.replace(/[`*_~]/g, "")
+		.replace(/\s+/g, " ")
+		.trim();
+	return text.length > EXCERPT_LENGTH
+		? `${text.slice(0, EXCERPT_LENGTH).trimEnd()}…`
+		: text;
+}
+
+function getPostSummary(post: CollectionEntry<"posts">): string {
+	return (
+		post.data.description.trim() ||
+		createExcerpt(post.body ?? "") ||
+		post.data.title
 	);
 }
 
 export async function GET(context: APIContext) {
-	const blog = await getSortedPosts();
-	const renderers = await loadRenderers([getMDXRenderer()]);
-	const container = await AstroContainer.create({ renderers });
-	const feedItems: RSSFeedItem[] = [];
-	for (const post of blog) {
-		if (post.data.password) {
-			feedItems.push({
-				title: post.data.title,
-				pubDate: post.data.published,
-				description: post.data.description || "",
-				link: url(`/posts/${post.id}/`),
-				content: i18n(I18nKey.passwordProtectedRss),
-			});
-			continue;
-		}
-		const { Content } = await render(post);
-		const rawContent = await container.renderToString(Content);
-		const cleanedContent = stripInvalidXmlChars(rawContent);
-		feedItems.push({
+	const posts = (
+		await getCollection("posts", ({ data }) =>
+			import.meta.env.PROD ? data.draft !== true : true,
+		)
+	)
+		.sort((a, b) => b.data.published.getTime() - a.data.published.getTime())
+		.slice(0, RSS_ITEM_LIMIT);
+
+	const items: RSSFeedItem[] = posts.map((post) => {
+		const categories = [
+			...new Set(
+				[post.data.category, ...post.data.tags].filter(
+					(category): category is string => Boolean(category),
+				),
+			),
+		];
+		return {
 			title: post.data.title,
 			pubDate: post.data.published,
-			description: post.data.description || "",
+			description: getPostSummary(post),
 			link: url(`/posts/${post.id}/`),
-			content: sanitizeHtml(cleanedContent, {
-				allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img"]),
-			}),
-		});
-	}
+			...(categories.length > 0 ? { categories } : {}),
+		};
+	});
+
+	const site = new URL(
+		import.meta.env.BASE_URL,
+		context.site ?? import.meta.env.SITE,
+	);
+	const feedUrl = new URL(url("rss.xml"), site).href;
+
 	return rss({
 		title: siteConfig.title,
 		description: siteConfig.subtitle || "No description",
-		site: new URL(import.meta.env.BASE_URL, context.site ?? import.meta.env.SITE).href,
-		customData: `<templateTheme>Firefly</templateTheme>
-		<templateThemeVersion>${pkg.version}</templateThemeVersion>
-		<templateThemeUrl>https://github.com/CuteLeaf/Firefly</templateThemeUrl>
-		<lastBuildDate>${formatDateI18nWithTime(new Date())}</lastBuildDate>`,
-		items: feedItems,
+		site: site.href,
+		xmlns: { atom: "http://www.w3.org/2005/Atom" },
+		customData: `<language>${siteConfig.lang.replace("_", "-")}</language>
+<atom:link href="${feedUrl}" rel="self" type="application/rss+xml"/>
+<lastBuildDate>${new Date().toUTCString()}</lastBuildDate>`,
+		items,
 	});
 }
